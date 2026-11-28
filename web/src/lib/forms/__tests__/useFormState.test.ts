@@ -255,6 +255,31 @@ describe("useFormState", () => {
   });
 
   describe("persisting complete state", () => {
+    it.each(["downloading", "submitting"])(
+      "returns progress saved while %s to the review screen",
+      async (value) => {
+        const singleFlow = [makeStep("only")];
+        vi.mocked(db.getFormProgress).mockResolvedValueOnce({
+          status: "active",
+          value,
+          context: {
+            currentStepId: "only",
+            editingStepId: null,
+            attemptId: "0123456789abcdef0123456789abcdef",
+          },
+          children: {},
+          historyValue: {},
+        });
+
+        const { result } = renderHook(() =>
+          useFormStateWithProgress("stuck-test", singleFlow, getFormData),
+        );
+
+        await waitFor(() => expect(result.current.isLoading).toBe(false));
+        expect(result.current.phase).toBe("review");
+      },
+    );
+
     it("persists the complete state so the user returns to the completion page", async () => {
       const singleFlow = [makeStep("only")];
       const m = createFormMachine({ id: "complete-test", steps: singleFlow });
@@ -263,11 +288,10 @@ describe("useFormState", () => {
       actor.start();
       actor.send({ type: "START" });
       actor.send({ type: "GOTO_REVIEW" });
-      actor.send({ type: "SUBMIT" });
-      const submittingSnapshot = actor.getPersistedSnapshot();
+      const reviewSnapshot = actor.getPersistedSnapshot();
       actor.stop();
 
-      vi.mocked(db.getFormProgress).mockResolvedValueOnce(submittingSnapshot);
+      vi.mocked(db.getFormProgress).mockResolvedValueOnce(reviewSnapshot);
 
       const { result } = renderHook(() =>
         useFormStateWithProgress("complete-test", singleFlow, getFormData),
@@ -277,7 +301,8 @@ describe("useFormState", () => {
       vi.mocked(db.saveFormProgress).mockClear();
 
       act(() => {
-        result.current.send({ type: "SUBMIT_DONE" });
+        result.current.send({ type: "DOWNLOAD" });
+        result.current.send({ type: "DOWNLOAD_DONE" });
       });
 
       expect(result.current.phase).toBe("complete");

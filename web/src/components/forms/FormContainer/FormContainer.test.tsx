@@ -229,4 +229,105 @@ describe("FormContainer", () => {
     await start(user);
     expect(loadFormDownload).toHaveBeenCalledWith("ma/court-order");
   });
+
+  it("sends anonymous start and step events as the person moves through", async () => {
+    const sendBeacon = vi.fn((_url: string, _body: string) => true);
+    Object.defineProperty(navigator, "sendBeacon", {
+      value: sendBeacon,
+      configurable: true,
+    });
+    const user = userEvent.setup();
+    render(<FormContainer form={testForm} />);
+
+    await start(user);
+    await user.click(screen.getByRole("button", { name: "Next step" }));
+
+    const events = sendBeacon.mock.calls.map(([, body]) => JSON.parse(body));
+    expect(events).toEqual([
+      expect.objectContaining({
+        event: "form_started",
+        placement: "form_page",
+      }),
+      expect.objectContaining({
+        event: "step_changed",
+        step_id: "plain",
+        to_step_id: "review",
+      }),
+    ]);
+  });
+
+  describe("error events", () => {
+    const sendBeacon = vi.fn((_url: string, _body: string) => true);
+    const sentEvents = () =>
+      sendBeacon.mock.calls.map(([, body]) => JSON.parse(body));
+
+    beforeEach(() => {
+      Object.defineProperty(navigator, "sendBeacon", {
+        value: sendBeacon,
+        configurable: true,
+      });
+    });
+
+    it("reports the field when a step can't be submitted", async () => {
+      vi.mocked(loadFormSteps).mockResolvedValue([
+        { id: "contact", title: "Contact", questions: [q.email("email")] },
+      ]);
+      const user = userEvent.setup();
+      render(<FormContainer form={testForm} />);
+
+      await start(user);
+      await user.type(screen.getByLabelText("Email address"), "not-an-email");
+      await user.click(screen.getByRole("button", { name: "Continue" }));
+
+      expect(sentEvents()).toContainEqual(
+        expect.objectContaining({
+          event: "error_occurred",
+          error_type: "validation",
+          step_id: "contact",
+          field_name: "email",
+        }),
+      );
+    });
+
+    it("gives progress saved before attempt ids an id of its own", async () => {
+      vi.mocked(loadFormSteps).mockResolvedValue([plainStep, formStepStep]);
+      vi.mocked(db.getFormProgress).mockResolvedValue({
+        status: "active",
+        value: "filling",
+        context: { currentStepId: "plain", editingStepId: null },
+        children: {},
+        historyValue: {},
+      });
+      const user = userEvent.setup();
+      render(<FormContainer form={testForm} />);
+
+      await user.click(
+        await screen.findByRole("button", { name: "Next step" }),
+      );
+
+      expect(sentEvents()).toEqual([
+        expect.objectContaining({
+          event: "step_changed",
+          step_id: "plain",
+          attempt_id: expect.stringMatching(/^[0-9a-f]{32}$/),
+        }),
+      ]);
+    });
+
+    it("reports when the form's steps fail to load", async () => {
+      vi.spyOn(console, "error").mockImplementation(() => {});
+      vi.mocked(loadFormSteps).mockRejectedValue(new Error("offline"));
+      render(<FormContainer form={testForm} inline />);
+
+      await waitFor(() =>
+        expect(sentEvents()).toEqual([
+          expect.objectContaining({
+            event: "error_occurred",
+            error_type: "steps_load_failed",
+            placement: "guide",
+          }),
+        ]),
+      );
+    });
+  });
 });

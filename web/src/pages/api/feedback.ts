@@ -8,8 +8,10 @@ import {
   type FormFeedbackSentiment,
   shouldRequestShareConsent,
 } from "#constants/forms";
+import { FormAttemptSummarySchema } from "#lib/analytics/formEventSchema";
 import { isFormId } from "#lib/forms/loadForm";
 import { escapeHtml } from "#lib/utils/escapeHtml";
+import { formatDuration } from "#lib/utils/formatDuration";
 import { isRateLimited } from "#lib/utils/rateLimitByIp";
 
 const PRODUCTION_ORIGIN = "https://namesake.fyi";
@@ -25,6 +27,7 @@ const FeedbackSchema = z.object({
   ),
   comment: z.string().trim().max(1000).optional(),
   share_consent: z.boolean().optional(),
+  attempt: FormAttemptSummarySchema.optional(),
 });
 
 export const POST: APIRoute = async ({ request }) => {
@@ -43,7 +46,7 @@ export const POST: APIRoute = async ({ request }) => {
     );
   }
 
-  const { form_id, sentiment, comment, share_consent } = result.data;
+  const { form_id, sentiment, comment, share_consent, attempt } = result.data;
   const commentValue = comment || null;
   const shareConsentValue =
     shouldRequestShareConsent(sentiment, commentValue) &&
@@ -83,7 +86,7 @@ export const POST: APIRoute = async ({ request }) => {
 
   await db
     .prepare(
-      "INSERT INTO form_feedback (form_id, sentiment, comment, share_consent, ip, user_agent, country, region, city) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+      "INSERT INTO form_feedback (form_id, sentiment, comment, share_consent, ip, user_agent, country, region, city, active_ms, slowest_step_id, slowest_step_ms, back_count) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
     )
     .bind(
       form_id,
@@ -95,6 +98,10 @@ export const POST: APIRoute = async ({ request }) => {
       country,
       region,
       city,
+      attempt?.active_ms ?? null,
+      attempt?.slowest_step_id ?? null,
+      attempt?.slowest_step_ms ?? null,
+      attempt?.back_count ?? null,
     )
     .run();
 
@@ -102,6 +109,9 @@ export const POST: APIRoute = async ({ request }) => {
   if (resendApiKey && origin === PRODUCTION_ORIGIN) {
     const sentimentLabel = FORM_FEEDBACK_SENTIMENT[sentiment];
     const location = [city, region, country].filter(Boolean).join(", ");
+    const attemptHtml = attempt
+      ? `<p>Active time: <strong>${formatDuration(attempt.active_ms)}</strong>${attempt.slowest_step_id ? ` · Slowest step: <strong>${attempt.slowest_step_id}</strong> (${formatDuration(attempt.slowest_step_ms ?? 0)})` : ""} · Went back: <strong>${attempt.back_count}</strong></p>`
+      : "";
 
     try {
       const emailRes = await fetch("https://api.resend.com/emails", {
@@ -114,7 +124,7 @@ export const POST: APIRoute = async ({ request }) => {
           from: "noreply@namesake.fyi",
           to: "hey@namesake.fyi",
           subject: `${sentimentLabel} feedback on ${form_id}`,
-          html: `<p>A user ${location ? `in <strong>${location}</strong>` : ""} submitted <strong>${sentimentLabel}</strong> feedback on <a href="https://namesake.fyi/forms/${form_id}">${form_id}</a>.</p><p>${commentValue ? escapeHtml(commentValue) : "<em>No comment</em>"}</p>${shareConsentValue !== null ? `<p>Permission to share publicly: <strong>${shareConsentValue ? "Yes" : "No"}</strong></p>` : ""}`,
+          html: `<p>A user ${location ? `in <strong>${location}</strong>` : ""} submitted <strong>${sentimentLabel}</strong> feedback on <a href="https://namesake.fyi/forms/${form_id}">${form_id}</a>.</p><p>${commentValue ? escapeHtml(commentValue) : "<em>No comment</em>"}</p>${shareConsentValue !== null ? `<p>Permission to share publicly: <strong>${shareConsentValue ? "Yes" : "No"}</strong></p>` : ""}${attemptHtml}`,
         }),
       });
       if (!emailRes.ok) {

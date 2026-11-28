@@ -20,6 +20,7 @@ import { Radio, RadioGroup } from "../../common/RadioGroup";
 import { TextArea } from "../../common/TextArea";
 import "./FormFeedback.css";
 import { siteInfo } from "#constants/site-info";
+import { getAttemptSummary } from "#lib/analytics/formAnalytics";
 import { Banner } from "../../common/Banner";
 import { Heading } from "../../common/Content";
 import { Dialog } from "../../common/Dialog";
@@ -70,6 +71,7 @@ export function FormFeedback({ formId }: FormFeedbackProps) {
           sentiment,
           comment: comment.trim() || undefined,
           share_consent: shareConsent,
+          attempt: getAttemptSummary(formId),
         }),
       });
 

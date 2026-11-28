@@ -3,17 +3,26 @@ import { createActor } from "xstate";
 import type { Step } from "#constants/forms";
 import { getFormProgress, saveFormProgress } from "#db/database";
 import {
+  createAttemptId,
   createFormMachine,
   type FormMachine,
   type FormMachineContext,
   type FormPhase,
   getPhase,
+  type ProvidedFormActions,
 } from "./createFormMachine";
 import { getVisibleStepIds } from "./resolveFormVisibility";
 import { findNextStepIndex, findPrevStepIndex } from "./stepNavigation";
 
 type FormActor = ReturnType<typeof createActor<FormMachine>>;
 type FormSnapshot = ReturnType<FormActor["getSnapshot"]>;
+
+export interface FormStateAnalytics {
+  /** Implementations of the machine's `report*` actions. */
+  actions: ProvidedFormActions;
+  /** Called once with the first snapshot, which may be restored progress. */
+  onStart: (snapshot: FormSnapshot) => void;
+}
 
 export interface UseFormStateReturn {
   /** Whether the hook is still loading persisted state from IndexedDB. */
@@ -71,12 +80,26 @@ export function usePersistedSnapshot(formId: string): PersistedSnapshot {
 
 /** Drops saved progress on a step the form no longer has. Answers are kept. */
 function restorableSnapshot(snapshot: unknown, steps: readonly Step[]) {
+  if (!snapshot) return undefined;
   const context = (snapshot as { context?: FormMachineContext } | undefined)
     ?.context;
   const stepIds = [context?.currentStepId, context?.editingStepId];
-  return stepIds.every((id) => !id || steps.some((step) => step.id === id))
-    ? snapshot
-    : undefined;
+  if (!stepIds.every((id) => !id || steps.some((step) => step.id === id))) {
+    return undefined;
+  }
+  const savedValue = (snapshot as { value?: unknown } | undefined)?.value;
+  const phase = getPhase(savedValue);
+  const value = phase === "downloading" ? "review" : phase;
+  const needsAttemptId = Boolean(context?.currentStepId && !context.attemptId);
+  if (value === savedValue && !needsAttemptId) return snapshot;
+  return {
+    ...(snapshot as object),
+    value,
+    context: {
+      ...context,
+      attemptId: needsAttemptId ? createAttemptId() : context?.attemptId,
+    },
+  };
 }
 
 // Creates the XState actor, restores it from a snapshot if available,
@@ -86,6 +109,7 @@ function useFormActor(
   savedSnapshot: unknown,
   isLoading: boolean,
   formId: string,
+  onStart?: (snapshot: FormSnapshot) => void,
 ) {
   const actorRef = useRef<FormActor | null>(null);
   const [state, setState] = useState<FormSnapshot | null>(null);
@@ -116,6 +140,7 @@ function useFormActor(
 
     actor.start();
     setState(actor.getSnapshot());
+    onStart?.(actor.getSnapshot());
     persist();
 
     return () => {
@@ -123,7 +148,7 @@ function useFormActor(
       actor.stop();
       actorRef.current = null;
     };
-  }, [isLoading, savedSnapshot, machine, formId]);
+  }, [isLoading, savedSnapshot, machine, formId, onStart]);
 
   const send: FormActor["send"] = useCallback((event) => {
     actorRef.current?.send(event);
@@ -137,17 +162,26 @@ export function useFormState(
   steps: readonly Step[],
   getFormData: () => Record<string, any>,
   { isLoading, savedSnapshot }: PersistedSnapshot,
+  analytics?: FormStateAnalytics,
 ): UseFormStateReturn {
-  const machine = useMemo(
-    () => createFormMachine({ id: formId, steps }),
-    [formId, steps],
+  const machine = useMemo(() => {
+    const formMachine = createFormMachine({ id: formId, steps });
+    return analytics
+      ? formMachine.provide({ actions: analytics.actions })
+      : formMachine;
+  }, [formId, steps, analytics]);
+
+  const restoredSnapshot = useMemo(
+    () => restorableSnapshot(savedSnapshot, steps),
+    [savedSnapshot, steps],
   );
 
   const { actorRef, state, send } = useFormActor(
     machine,
-    restorableSnapshot(savedSnapshot, steps),
+    restoredSnapshot,
     isLoading,
     formId,
+    analytics?.onStart,
   );
 
   const context = state?.context as FormMachineContext | undefined;

@@ -3,6 +3,8 @@ title: Form State
 description: A finite state machine is used to track and manage the state of each form.
 ---
 
+import { Steps } from '@astrojs/starlight/components';
+
 Multi-step forms can get complicated _fast_. Conditional visibility, validation logic, and routing must all be handled correctly. If poorly planned, large forms can quickly devolve into a tangled mess of spaghetti code.
 
 To manage this complexity, Namesake implements a [finite-state machine](https://en.wikipedia.org/wiki/Finite-state_machine) to ensure that a form can be in exactly **one** of a finite number of states at any given time. Changes from one state to another are handled through pre-determined **transitions**.
@@ -28,9 +30,9 @@ stateDiagram-v2
     Filling --> Filling : GOTO_STEP
     Filling --> Review  : GOTO_REVIEW
 
-    Review --> Editing    : EDIT_STEP
-    Review --> Filling    : GOTO_STEP
-    Review --> Submitting : SUBMIT
+    Review --> Editing     : EDIT_STEP
+    Review --> Filling     : GOTO_STEP
+    Review --> Downloading : DOWNLOAD
 
     state Editing {
         editingStepId
@@ -38,8 +40,8 @@ stateDiagram-v2
 
     Editing --> Review : SAVE_EDIT
 
-    Submitting --> Complete : SUBMIT_DONE
-    Submitting --> Review   : SUBMIT_ERROR
+    Downloading --> Complete : DOWNLOAD_DONE
+    Downloading --> Review   : DOWNLOAD_ERROR
 
     Complete --> [*]
 ```
@@ -50,7 +52,7 @@ stateDiagram-v2
 | `filling` | Individual questions |
 | `review` | Summary of all answers |
 | `editing` | A single step reopened from the review page |
-| `submitting` | Loading state while PDFs are generated |
+| `downloading` | Loading state while PDFs are generated |
 | `complete` | Success page with options to redownload or restart |
 
 The state machine also stores `context`:
@@ -59,6 +61,7 @@ The state machine also stores `context`:
 |---|---|
 | `currentStepId` | Set on `START` and updated on each `GOTO_STEP` while in `filling` |
 | `editingStepId` | Set on `EDIT_STEP` when entering `editing`, then cleared on `SAVE_EDIT` |
+| `attemptId` | A random ID set on the first `START`, which identifies the attempt in [analytics](#analytics) |
 
 :::note
 
@@ -83,3 +86,162 @@ Forms can be lengthy, so it's important to save a user's progress as they go. Bo
 
 - `formData` holds one record per answered field, saved as the user types. Answers are shared across forms, so a name entered in one form is filled in on the next.
 - `formProgress` holds each form's state machine snapshot, so a form that is closed and reopened resumes on the same step.
+
+## Analytics
+
+Transitions report anonymous analytics through `report*` actions declared in [`createFormMachine`](https://github.com/namesakefyi/namesake/blob/main/web/src/lib/forms/createFormMachine.ts). The [tracker](https://github.com/namesakefyi/namesake/blob/main/web/src/lib/analytics/formAnalytics.ts) supplies those actions, times each step, and sends events to the `form_events` table in Cloudflare. Events never include answers or anything that points to a person.
+
+### Example flow
+
+Someone fills out the court order form (`ma/court-order`) embedded in the [Massachusetts court order guide](https://namesake.fyi/guides/ma/court-order).
+
+<Steps>
+
+1. They press **Start**.
+
+    ```json
+    {
+      "event": "form_started",
+      "form_id": "ma/court-order",
+      "placement": "guide",
+      "attempt_id": "3f9c2a7be1d84c06a5b2e8f41d7c9a30",
+      "utc_timestamp": "2026-10-01 14:00:00"
+    }
+    ```
+
+2. They enter their new name and **Continue**.
+
+    ```json
+    {
+      "event": "step_changed",
+      "form_id": "ma/court-order",
+      "placement": "guide",
+      "attempt_id": "3f9c2a7be1d84c06a5b2e8f41d7c9a30",
+      "step_id": "new-name",
+      "to_step_id": "current-name",
+      "ms_active_on_step": 42000,
+      "utc_timestamp": "2026-10-01 14:00:42"
+    }
+    ```
+
+3. On the next step, they go **Back** to fix a typo.
+
+    ```json
+    {
+      "event": "step_changed",
+      "form_id": "ma/court-order",
+      "placement": "guide",
+      "attempt_id": "3f9c2a7be1d84c06a5b2e8f41d7c9a30",
+      "step_id": "current-name",
+      "to_step_id": "new-name",
+      "ms_active_on_step": 5000,
+      "utc_timestamp": "2026-10-01 14:00:47"
+    }
+    ```
+
+4. They continue through the next few steps, each sending a `step_changed` like the one above.
+
+5. On the contact info step, they enter `sam.example.com` as their email and press **Continue**.
+
+    ```json
+    {
+      "event": "error_occurred",
+      "form_id": "ma/court-order",
+      "placement": "guide",
+      "attempt_id": "3f9c2a7be1d84c06a5b2e8f41d7c9a30",
+      "error_type": "validation",
+      "step_id": "contact-info",
+      "field_name": "email",
+      "utc_timestamp": "2026-10-01 14:03:10"
+    }
+    ```
+
+6. They close the tab.
+
+    ```json
+    {
+      "event": "page_closed",
+      "form_id": "ma/court-order",
+      "placement": "guide",
+      "attempt_id": "3f9c2a7be1d84c06a5b2e8f41d7c9a30",
+      "step_id": "contact-info",
+      "ms_active_on_step": 30000,
+      "utc_timestamp": "2026-10-01 14:03:30"
+    }
+    ```
+
+7. The next day, they open the form again and their progress is restored with the same `attempt_id`. They fix their email and press **Continue**. `ms_active_on_step` counts from when they reopened the form.
+
+    ```json
+    {
+      "event": "step_changed",
+      "form_id": "ma/court-order",
+      "placement": "guide",
+      "attempt_id": "3f9c2a7be1d84c06a5b2e8f41d7c9a30",
+      "step_id": "contact-info",
+      "to_step_id": "birthplace",
+      "ms_active_on_step": 20000,
+      "utc_timestamp": "2026-10-02 09:15:20"
+    }
+    ```
+
+8. They finish the remaining steps. The final **Continue** sends a `step_changed` with `to_step_id: review`.
+
+9. On the review screen, they choose to **Edit** their address.
+
+    ```json
+    {
+      "event": "step_changed",
+      "form_id": "ma/court-order",
+      "placement": "guide",
+      "attempt_id": "3f9c2a7be1d84c06a5b2e8f41d7c9a30",
+      "step_id": "review",
+      "to_step_id": "address",
+      "ms_active_on_step": 25000,
+      "utc_timestamp": "2026-10-02 09:18:00"
+    }
+    ```
+
+10. They **Save** the change and return to the review screen.
+
+    ```json
+    {
+      "event": "step_changed",
+      "form_id": "ma/court-order",
+      "placement": "guide",
+      "attempt_id": "3f9c2a7be1d84c06a5b2e8f41d7c9a30",
+      "step_id": "address",
+      "to_step_id": "review",
+      "ms_active_on_step": 15000,
+      "utc_timestamp": "2026-10-02 09:18:15"
+    }
+    ```
+
+11. They **Download** the finished packet. This sends the time on the review screen, then the download.
+
+    ```json
+    {
+      "event": "step_changed",
+      "form_id": "ma/court-order",
+      "placement": "guide",
+      "attempt_id": "3f9c2a7be1d84c06a5b2e8f41d7c9a30",
+      "step_id": "review",
+      "to_step_id": "complete",
+      "ms_active_on_step": 35000,
+      "utc_timestamp": "2026-10-02 09:18:50"
+    }
+    ```
+
+    ```json
+    {
+      "event": "form_downloaded",
+      "form_id": "ma/court-order",
+      "placement": "guide",
+      "attempt_id": "3f9c2a7be1d84c06a5b2e8f41d7c9a30",
+      "utc_timestamp": "2026-10-02 09:18:50"
+    }
+    ```
+
+</Steps>
+
+Adding up every `ms_active_on_step` for this attempt gives its active time across both days. The gap between the `utc_timestamp` of `form_started` and of `form_downloaded` gives start-to-finish time, including the night in between.

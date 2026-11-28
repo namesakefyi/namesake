@@ -23,6 +23,8 @@ export interface FormStepContextValue {
   submitError: string | null;
   /** The costs associated with this form */
   costs?: readonly FormCost[] | null;
+  /** Report that a step couldn't be submitted because a field is invalid */
+  onValidationError?: (field?: string) => void;
 }
 
 export const FormStepContext = createContext<FormStepContextValue | null>(null);
