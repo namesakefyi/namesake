@@ -359,9 +359,6 @@ importers:
       d3-selection:
         specifier: ^3.0.1
         version: 3.0.1
-      fathom-client:
-        specifier: ^3.7.2
-        version: 3.7.2
       idb:
         specifier: ^8.0.4
         version: 8.0.4
@@ -3677,9 +3674,6 @@ packages:
   fast-xml-parser@5.9.3:
     resolution: {integrity: sha512-brCNCeScma/kqa54J4PIDriSSSLssRkuYaUCpvHJulGc3HGI/xxKUCTDcYkAdqJsyb//ydpbxecjC3hB9+tb/g==}
     hasBin: true
-
-  fathom-client@3.7.2:
-    resolution: {integrity: sha512-sWtaNivhg7uwp/q1bUuIiNj4LeQZMEZ5NXXFFpZ8le4uDedAfQG84gPOdYehtVXbl+1yX2s8lmXZ2+IQ9a/xxA==}
 
   fdir@6.5.0:
     resolution: {integrity: sha512-tIbYtZbucOs0BRGqPJkshJUYdL+SDH7dVM8gjy+ERp3WAUjLEFJE+02kanyHtwjWOnwrKYBiwAmM0p4kLJAnXg==}
@@ -8451,8 +8445,6 @@ snapshots:
       path-expression-matcher: 1.6.1
       strnum: 2.4.1
       xml-naming: 0.1.0
-
-  fathom-client@3.7.2: {}
 
   fdir@6.5.0(picomatch@4.0.7):
     optionalDependencies:
