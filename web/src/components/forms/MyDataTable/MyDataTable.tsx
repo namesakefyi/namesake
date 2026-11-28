@@ -15,6 +15,7 @@ import "./MyDataTable.css";
 
 interface DataGroup {
   title: string;
+  href?: string;
   rows: ReviewField[];
 }
 
@@ -30,7 +31,11 @@ const loadForm = async (formId: string) => {
     loadFormDefinition(formId),
     loadFormSteps(formId),
   ]);
-  return { title: definition.title, fields: getFormFields(steps) };
+  return {
+    id: formId,
+    title: definition.title,
+    fields: getFormFields(steps),
+  };
 };
 
 async function loadStoredData(): Promise<StoredData> {
@@ -42,11 +47,15 @@ async function loadStoredData(): Promise<StoredData> {
     records.map((record) => [record.field, record.value]),
   );
 
-  const shared: DataGroup = { title: "Used by multiple forms", rows: [] };
+  const shared: DataGroup = { title: "Common answers", rows: [] };
   const formGroups: DataGroup[] = [];
   const usage = new Map<string, { field: StepField; groups: Set<DataGroup> }>();
   for (const form of forms) {
-    const formGroup: DataGroup = { title: form.title, rows: [] };
+    const formGroup: DataGroup = {
+      title: form.title,
+      href: `/forms/${form.id}`,
+      rows: [],
+    };
     formGroups.push(formGroup);
     for (const field of form.fields) {
       if (!Object.hasOwn(formData, field.id)) continue;
@@ -115,7 +124,7 @@ export function MyDataTable() {
       {data.groups.map((group) => (
         <section key={group.title} className="my-data-section">
           <Heading level={2} className="my-data-heading">
-            {group.title}
+            {group.href ? <a href={group.href}>{group.title}</a> : group.title}
           </Heading>
           <table className="my-data-table">
             <thead className="visually-hidden">

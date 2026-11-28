@@ -56,9 +56,9 @@ describe("MyDataTable", () => {
   it("groups answers by the forms that use them", async () => {
     render(<MyDataTable />);
 
-    await screen.findByRole("heading", { name: "Used by multiple forms" });
+    await screen.findByRole("heading", { name: "Common answers" });
 
-    const shared = getSection("Used by multiple forms");
+    const shared = getSection("Common answers");
     expect(shared.getByRole("rowheader")).toHaveTextContent("Old first name");
     expect(shared.getByRole("cell")).toHaveTextContent("Sylvia");
 
@@ -70,6 +70,13 @@ describe("MyDataTable", () => {
     );
     expect(rowHeaders).toHaveLength(2);
 
+    expect(screen.getByRole("link", { name: "Court Order" })).toHaveAttribute(
+      "href",
+      "/forms/first",
+    );
+    expect(
+      screen.queryByRole("link", { name: "Common answers" }),
+    ).not.toBeInTheDocument();
     expect(
       screen.queryByRole("heading", { name: "Passport" }),
     ).not.toBeInTheDocument();

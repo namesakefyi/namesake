@@ -13,6 +13,11 @@
   border-bottom: 1px solid var(--border-color);
 }
 
+.my-data-heading a {
+  color: inherit;
+  text-decoration: none;
+}
+
 .my-data-summary {
   display: flex;
   flex-direction: column;
