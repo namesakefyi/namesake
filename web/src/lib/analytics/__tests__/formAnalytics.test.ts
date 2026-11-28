@@ -52,7 +52,7 @@ function startForm({
   formId?: string;
   snapshot?: ReturnType<Actor<FormMachine>["getPersistedSnapshot"]>;
 } = {}) {
-  const tracker = createFormTracker({ formId, steps, placement: "form_page" });
+  const tracker = createFormTracker({ formId, steps });
   const machine = createFormMachine({ id: formId, steps }).provide({
     actions: tracker.actions,
   });
@@ -99,7 +99,6 @@ describe("createFormTracker", () => {
     expect(sentEvents()).toEqual([
       {
         form_id: "ma/court-order",
-        placement: "form_page",
         attempt_id: attemptId,
         event: "form_started",
       },
@@ -292,12 +291,11 @@ describe("trackError", () => {
 
 describe("trackStepsLoadFailed", () => {
   it("sends an error without an attempt", () => {
-    trackStepsLoadFailed("ma/court-order", "form_page");
+    trackStepsLoadFailed("ma/court-order");
     expect(sentEvents()).toEqual([
       {
         event: "error_occurred",
         form_id: "ma/court-order",
-        placement: "form_page",
         error_type: "steps_load_failed",
       },
     ]);
@@ -306,12 +304,11 @@ describe("trackStepsLoadFailed", () => {
 
 describe("trackBlankDownload", () => {
   it("sends a blank download event", () => {
-    trackBlankDownload("ma/court-order", "guide");
+    trackBlankDownload("ma/court-order");
     expect(sentEvents()).toEqual([
       {
         event: "blank_downloaded",
         form_id: "ma/court-order",
-        placement: "guide",
       },
     ]);
   });

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { FormAttemptSummarySchema, FormEventSchema } from "../formEventSchema";
 
-const base = { form_id: "ma/court-order", placement: "form_page" };
+const base = { form_id: "ma/court-order" };
 
 describe("FormEventSchema", () => {
   it("accepts a step event", () => {

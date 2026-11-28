@@ -248,7 +248,6 @@ describe("FormContainer", () => {
       expect(sentEvents()).toEqual([
         expect.objectContaining({
           event: "form_started",
-          placement: "form_page",
         }),
         expect.objectContaining({
           event: "step_changed",
@@ -289,7 +288,6 @@ describe("FormContainer", () => {
           expect.objectContaining({
             event: "error_occurred",
             error_type: "steps_load_failed",
-            placement: "guide",
           }),
         ]),
       );

@@ -8,11 +8,7 @@ import {
 } from "#lib/forms/createFormMachine";
 import type { FormAttemptSummary, FormEvent } from "./formEventSchema";
 
-export type Placement = FormEvent["placement"];
 type ErrorType = NonNullable<FormEvent["error_type"]>;
-
-export const placementOf = (inline: boolean): Placement =>
-  inline ? "guide" : "form_page";
 
 const UNTIMED_STEP_IDS = new Set<string>([
   SCREEN_STEP_IDS.title,
@@ -24,15 +20,14 @@ function sendEvent(event: FormEvent) {
   navigator.sendBeacon("/api/events", JSON.stringify(event));
 }
 
-export function trackBlankDownload(formId: string, placement: Placement) {
-  sendEvent({ event: "blank_downloaded", form_id: formId, placement });
+export function trackBlankDownload(formId: string) {
+  sendEvent({ event: "blank_downloaded", form_id: formId });
 }
 
-export function trackStepsLoadFailed(formId: string, placement: Placement) {
+export function trackStepsLoadFailed(formId: string) {
   sendEvent({
     event: "error_occurred",
     form_id: formId,
-    placement,
     error_type: "steps_load_failed",
   });
 }
@@ -47,7 +42,6 @@ function stepIdOf(phase: FormPhase, context: FormMachineContext) {
 interface CreateFormTrackerOptions {
   formId: string;
   steps: readonly Step[];
-  placement: Placement;
 }
 
 /**
@@ -56,11 +50,7 @@ interface CreateFormTrackerOptions {
  * as `actions`. Each `ms_active_on_step` covers a separate stretch of active
  * time, so adding them up for one attempt gives its total across sittings.
  */
-export function createFormTracker({
-  formId,
-  steps,
-  placement,
-}: CreateFormTrackerOptions) {
+export function createFormTracker({ formId, steps }: CreateFormTrackerOptions) {
   let attemptId: string | null = null;
   let stepId: string | null = null;
   let stepStartedAt = 0;
@@ -69,10 +59,9 @@ export function createFormTracker({
   let backCount = 0;
   let slowestStep: { id: string; ms: number } | null = null;
 
-  const send = (event: Omit<FormEvent, "form_id" | "placement">) =>
+  const send = (event: Omit<FormEvent, "form_id">) =>
     sendEvent({
       form_id: formId,
-      placement,
       attempt_id: attemptId ?? undefined,
       ...event,
     });

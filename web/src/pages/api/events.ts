@@ -26,12 +26,11 @@ export const POST: APIRoute = async ({ request }) => {
   const event = result.data;
   const insert = db
     .prepare(
-      "INSERT INTO form_events (event, form_id, placement, attempt_id, step_id, to_step_id, ms_active_on_step, error_type, field_name) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+      "INSERT INTO form_events (event, form_id, attempt_id, step_id, to_step_id, ms_active_on_step, error_type, field_name) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
     )
     .bind(
       event.event,
       event.form_id,
-      event.placement,
       event.attempt_id ?? null,
       event.step_id ?? null,
       event.to_step_id ?? null,

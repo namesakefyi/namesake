@@ -2,7 +2,6 @@ CREATE TABLE form_events (
   id INTEGER PRIMARY KEY,
   event TEXT NOT NULL,
   form_id TEXT NOT NULL,
-  placement TEXT NOT NULL CHECK (placement IN ('form_page', 'guide')),
   attempt_id TEXT,
   step_id TEXT,
   to_step_id TEXT,

@@ -18,7 +18,6 @@ export const FormEventSchema = z.object({
     "blank_downloaded",
   ]),
   form_id: z.string().refine(isFormId, { message: "Unknown form" }),
-  placement: z.enum(["form_page", "guide"]),
   attempt_id: z
     .string()
     .regex(/^[0-9a-f]{32}$/)

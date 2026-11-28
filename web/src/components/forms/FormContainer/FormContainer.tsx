@@ -3,8 +3,6 @@ import { FormProvider } from "react-hook-form";
 import type { FormDefinition, Step } from "#constants/forms";
 import {
   createFormTracker,
-  type Placement,
-  placementOf,
   trackBlankDownload,
   trackStepsLoadFailed,
 } from "#lib/analytics/formAnalytics";
@@ -43,10 +41,7 @@ export interface FormContainerProps {
   children?: React.ReactNode;
 }
 
-function useFormSteps(
-  formId: string,
-  placement: Placement,
-): readonly Step[] | undefined {
+function useFormSteps(formId: string): readonly Step[] | undefined {
   const [loaded, setLoaded] = useState<readonly Step[]>();
 
   useEffect(() => {
@@ -58,12 +53,12 @@ function useFormSteps(
       })
       .catch((error) => {
         console.error(`Failed to load form "${formId}":`, error);
-        trackStepsLoadFailed(formId, placement);
+        trackStepsLoadFailed(formId);
       });
     return () => {
       isCurrent = false;
     };
-  }, [formId, placement]);
+  }, [formId]);
 
   return loaded;
 }
@@ -83,9 +78,9 @@ function TitleStep({
   onStart,
 }: FormContainerProps & { totalSteps?: number; onStart?: () => void }) {
   const onDownloadBlank = useCallback(() => {
-    trackBlankDownload(form.id, placementOf(inline));
+    trackBlankDownload(form.id);
     return downloadFormPacket(form.id);
-  }, [form.id, inline]);
+  }, [form.id]);
   return (
     <FormTitleStep
       title={form.title}
@@ -116,7 +111,7 @@ function FormTitlePlaceholder(props: FormContainerProps) {
 }
 
 export function FormContainer(props: FormContainerProps) {
-  const steps = useFormSteps(props.form.id, placementOf(props.inline ?? false));
+  const steps = useFormSteps(props.form.id);
   const progress = usePersistedSnapshot(props.form.id);
   if (!steps || progress.isLoading) return <FormTitlePlaceholder {...props} />;
   return <LoadedFormContainer {...props} steps={steps} progress={progress} />;
@@ -136,13 +131,8 @@ function LoadedFormContainer({
   const form = useFormData(steps);
   const { getValues } = form;
   const tracker = useMemo(
-    () =>
-      createFormTracker({
-        formId,
-        steps,
-        placement: placementOf(inline),
-      }),
-    [formId, steps, inline],
+    () => createFormTracker({ formId, steps }),
+    [formId, steps],
   );
   useEffect(() => tracker.connect(), [tracker]);
   const onSubmit = useCallback(
