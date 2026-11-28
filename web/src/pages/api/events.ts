@@ -1,14 +1,12 @@
 export const prerender = false;
 
-import { env } from "cloudflare:workers";
+import { env, waitUntil } from "cloudflare:workers";
 import type { APIRoute } from "astro";
 import { FormEventSchema } from "#lib/analytics/formEventSchema";
-
-const ALLOWED_ORIGINS = ["https://namesake.fyi", "http://localhost:4321"];
+import { isAllowedOrigin } from "#lib/utils/requestOrigin";
 
 export const POST: APIRoute = async ({ request }) => {
-  const origin = request.headers.get("Origin") ?? "";
-  if (!ALLOWED_ORIGINS.includes(origin)) {
+  if (!isAllowedOrigin(request)) {
     return new Response(null, { status: 403 });
   }
 
@@ -26,7 +24,7 @@ export const POST: APIRoute = async ({ request }) => {
   if (!db) return new Response(null, { status: 503 });
 
   const event = result.data;
-  await db
+  const insert = db
     .prepare(
       "INSERT INTO form_events (event, form_id, placement, attempt_id, step_id, to_step_id, ms_active_on_step, error_type, field_name) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
     )
@@ -42,6 +40,7 @@ export const POST: APIRoute = async ({ request }) => {
       event.field_name ?? null,
     )
     .run();
+  waitUntil(insert);
 
   return new Response(null, { status: 204 });
 };

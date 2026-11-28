@@ -3,6 +3,8 @@ import { FormProvider } from "react-hook-form";
 import type { FormDefinition, Step } from "#constants/forms";
 import {
   createFormTracker,
+  type Placement,
+  placementOf,
   trackBlankDownload,
   trackStepsLoadFailed,
 } from "#lib/analytics/formAnalytics";
@@ -43,7 +45,7 @@ export interface FormContainerProps {
 
 function useFormSteps(
   formId: string,
-  inline: boolean,
+  placement: Placement,
 ): readonly Step[] | undefined {
   const [loaded, setLoaded] = useState<readonly Step[]>();
 
@@ -56,12 +58,12 @@ function useFormSteps(
       })
       .catch((error) => {
         console.error(`Failed to load form "${formId}":`, error);
-        trackStepsLoadFailed(formId, inline ? "guide" : "form_page");
+        trackStepsLoadFailed(formId, placement);
       });
     return () => {
       isCurrent = false;
     };
-  }, [formId, inline]);
+  }, [formId, placement]);
 
   return loaded;
 }
@@ -81,7 +83,7 @@ function TitleStep({
   onStart,
 }: FormContainerProps & { totalSteps?: number; onStart?: () => void }) {
   const onDownloadBlank = useCallback(() => {
-    trackBlankDownload(form.id, inline ? "guide" : "form_page");
+    trackBlankDownload(form.id, placementOf(inline));
     return downloadFormPacket(form.id);
   }, [form.id, inline]);
   return (
@@ -114,7 +116,7 @@ function FormTitlePlaceholder(props: FormContainerProps) {
 }
 
 export function FormContainer(props: FormContainerProps) {
-  const steps = useFormSteps(props.form.id, props.inline ?? false);
+  const steps = useFormSteps(props.form.id, placementOf(props.inline ?? false));
   const progress = usePersistedSnapshot(props.form.id);
   if (!steps || progress.isLoading) return <FormTitlePlaceholder {...props} />;
   return <LoadedFormContainer {...props} steps={steps} progress={progress} />;
@@ -138,7 +140,7 @@ function LoadedFormContainer({
       createFormTracker({
         formId,
         steps,
-        placement: inline ? "guide" : "form_page",
+        placement: placementOf(inline),
       }),
     [formId, steps, inline],
   );
@@ -295,6 +297,7 @@ function LoadedFormContainer({
       case "complete":
         return (
           <FormCompleteStep
+            getAttemptSummary={tracker.getSummary}
             title={title}
             formId={formId}
             onRedownload={onRedownload}
@@ -317,6 +320,7 @@ function LoadedFormContainer({
     onStart,
     onRedownload,
     inline,
+    tracker,
   ]);
 
   const showNavigation = !["title", "complete"].includes(phase);

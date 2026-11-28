@@ -5,14 +5,10 @@
 
 -- 1. Downloads per form, by month (swap '%Y-%m' for '%Y-%W' to go weekly)
 SELECT strftime('%Y-%m', utc_timestamp) AS month, form_id,
-  COUNT(DISTINCT attempt_id) AS completed,
-  (SELECT COUNT(*) FROM form_events AS blank
-    WHERE blank.event = 'blank_downloaded'
-      AND blank.form_id = downloads.form_id
-      AND strftime('%Y-%m', blank.utc_timestamp) = strftime('%Y-%m', downloads.utc_timestamp)
-  ) AS blank_downloads
-FROM form_events AS downloads
-WHERE event = 'form_downloaded'
+  COUNT(DISTINCT CASE WHEN event = 'form_downloaded' THEN attempt_id END) AS completed,
+  SUM(event = 'blank_downloaded') AS blank_downloads
+FROM form_events
+WHERE event IN ('form_downloaded', 'blank_downloaded')
 GROUP BY month, form_id
 ORDER BY month DESC, completed DESC;
 
@@ -86,7 +82,7 @@ reached AS (
   WHERE event = 'step_changed'
 )
 SELECT started.month, started.form_id, reached.step_id,
-  COUNT(DISTINCT reached.attempt_id) AS attempts_reached
+  COUNT(*) AS attempts_reached
 FROM started
 JOIN reached ON reached.attempt_id = started.attempt_id
 WHERE reached.step_id NOT IN ('title', 'complete')

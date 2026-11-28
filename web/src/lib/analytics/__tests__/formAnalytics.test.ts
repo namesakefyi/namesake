@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { type Actor, createActor } from "xstate";
-import type { Step } from "#constants/forms";
+import { makeStep } from "#lib/forms/__tests__/testHelpers";
 import {
   createFormMachine,
   type FormMachine,
@@ -8,22 +8,16 @@ import {
 } from "#lib/forms/createFormMachine";
 import {
   createFormTracker,
-  getAttemptSummary,
   trackBlankDownload,
   trackStepsLoadFailed,
 } from "../formAnalytics";
+import { mockSendBeacon } from "./mockSendBeacon";
 
-const steps = [
-  { id: "first", title: "First", questions: [] },
-  { id: "second", title: "Second", questions: [] },
-] as Step[];
+const steps = [makeStep("first"), makeStep("second")];
 
 let now = 0;
 let visibility: DocumentVisibilityState = "visible";
-const sendBeacon = vi.fn((_url: string, _body: string) => true);
-
-const sentEvents = () =>
-  sendBeacon.mock.calls.map(([, body]) => JSON.parse(body));
+let sentEvents: ReturnType<typeof mockSendBeacon>;
 
 const stepChanges = () =>
   sentEvents().filter((event) => event.event === "step_changed");
@@ -40,10 +34,7 @@ beforeEach(() => {
   vi.spyOn(document, "visibilityState", "get").mockImplementation(
     () => visibility,
   );
-  Object.defineProperty(navigator, "sendBeacon", {
-    value: sendBeacon,
-    configurable: true,
-  });
+  sentEvents = mockSendBeacon();
 });
 
 const cleanups: (() => void)[] = [];
@@ -265,14 +256,14 @@ describe("createFormTracker", () => {
   });
 
   it("summarizes the attempt for feedback", () => {
-    const { send } = startForm({ formId: "ri/court-order" });
+    const { tracker, send } = startForm();
     send({ type: "START" });
     now = 2000;
     send({ type: "GOTO_STEP", stepId: "second" });
     now = 9000;
     send({ type: "GOTO_STEP", stepId: "first" });
 
-    expect(getAttemptSummary("ri/court-order")).toEqual({
+    expect(tracker.getSummary()).toEqual({
       active_ms: 9000,
       slowest_step_id: "second",
       slowest_step_ms: 7000,

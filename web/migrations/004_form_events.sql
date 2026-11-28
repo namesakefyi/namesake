@@ -1,5 +1,5 @@
 CREATE TABLE form_events (
-  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  id INTEGER PRIMARY KEY,
   event TEXT NOT NULL,
   form_id TEXT NOT NULL,
   placement TEXT NOT NULL CHECK (placement IN ('form_page', 'guide')),
@@ -12,7 +12,7 @@ CREATE TABLE form_events (
   utc_timestamp DATETIME DEFAULT CURRENT_TIMESTAMP
 );
 
-CREATE INDEX form_events_form_id_event ON form_events (form_id, event);
+CREATE INDEX form_events_event_form_id ON form_events (event, form_id);
 CREATE INDEX form_events_attempt_id ON form_events (attempt_id);
 
 ALTER TABLE form_feedback ADD COLUMN active_ms INTEGER;

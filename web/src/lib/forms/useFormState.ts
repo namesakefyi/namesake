@@ -3,7 +3,6 @@ import { createActor } from "xstate";
 import type { Step } from "#constants/forms";
 import { getFormProgress, saveFormProgress } from "#db/database";
 import {
-  createAttemptId,
   createFormMachine,
   type FormMachine,
   type FormMachineContext,
@@ -80,26 +79,12 @@ export function usePersistedSnapshot(formId: string): PersistedSnapshot {
 
 /** Drops saved progress on a step the form no longer has. Answers are kept. */
 function restorableSnapshot(snapshot: unknown, steps: readonly Step[]) {
-  if (!snapshot) return undefined;
   const context = (snapshot as { context?: FormMachineContext } | undefined)
     ?.context;
   const stepIds = [context?.currentStepId, context?.editingStepId];
-  if (!stepIds.every((id) => !id || steps.some((step) => step.id === id))) {
-    return undefined;
-  }
-  const savedValue = (snapshot as { value?: unknown } | undefined)?.value;
-  const phase = getPhase(savedValue);
-  const value = phase === "downloading" ? "review" : phase;
-  const needsAttemptId = Boolean(context?.currentStepId && !context.attemptId);
-  if (value === savedValue && !needsAttemptId) return snapshot;
-  return {
-    ...(snapshot as object),
-    value,
-    context: {
-      ...context,
-      attemptId: needsAttemptId ? createAttemptId() : context?.attemptId,
-    },
-  };
+  return stepIds.every((id) => !id || steps.some((step) => step.id === id))
+    ? snapshot
+    : undefined;
 }
 
 // Creates the XState actor, restores it from a snapshot if available,
@@ -125,6 +110,7 @@ function useFormActor(
 
     const persist = () => {
       if (typeof indexedDB === "undefined") return;
+      if (actor.getSnapshot().hasTag("unsaved")) return;
       saveFormProgress(formId, actor.getPersistedSnapshot()).catch((error) => {
         console.error(
           `Failed to save form progress for "${formId}" to IndexedDB:`,
@@ -171,14 +157,9 @@ export function useFormState(
       : formMachine;
   }, [formId, steps, analytics]);
 
-  const restoredSnapshot = useMemo(
-    () => restorableSnapshot(savedSnapshot, steps),
-    [savedSnapshot, steps],
-  );
-
   const { actorRef, state, send } = useFormActor(
     machine,
-    restoredSnapshot,
+    restorableSnapshot(savedSnapshot, steps),
     isLoading,
     formId,
     analytics?.onStart,

@@ -13,9 +13,11 @@ import { isFormId } from "#lib/forms/loadForm";
 import { escapeHtml } from "#lib/utils/escapeHtml";
 import { formatDuration } from "#lib/utils/formatDuration";
 import { isRateLimited } from "#lib/utils/rateLimitByIp";
-
-const PRODUCTION_ORIGIN = "https://namesake.fyi";
-const ALLOWED_ORIGINS = [PRODUCTION_ORIGIN, "http://localhost:4321"];
+import {
+  getOrigin,
+  isAllowedOrigin,
+  PRODUCTION_ORIGIN,
+} from "#lib/utils/requestOrigin";
 
 const FeedbackSchema = z.object({
   form_id: z.string().refine(isFormId, { message: "Unknown form" }),
@@ -75,8 +77,7 @@ export const POST: APIRoute = async ({ request }) => {
     return Response.json({ error: "Database unavailable" }, { status: 503 });
   }
 
-  const origin = request.headers.get("Origin") ?? "";
-  if (!ALLOWED_ORIGINS.includes(origin)) {
+  if (!isAllowedOrigin(request)) {
     return Response.json({ error: "Forbidden" }, { status: 403 });
   }
 
@@ -106,7 +107,7 @@ export const POST: APIRoute = async ({ request }) => {
     .run();
 
   const resendApiKey = env?.RESEND_API_KEY as string | undefined;
-  if (resendApiKey && origin === PRODUCTION_ORIGIN) {
+  if (resendApiKey && getOrigin(request) === PRODUCTION_ORIGIN) {
     const sentimentLabel = FORM_FEEDBACK_SENTIMENT[sentiment];
     const location = [city, region, country].filter(Boolean).join(", ");
     const attemptHtml = attempt

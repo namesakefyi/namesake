@@ -255,30 +255,25 @@ describe("useFormState", () => {
   });
 
   describe("persisting complete state", () => {
-    it.each(["downloading", "submitting"])(
-      "returns progress saved while %s to the review screen",
-      async (value) => {
-        const singleFlow = [makeStep("only")];
-        vi.mocked(db.getFormProgress).mockResolvedValueOnce({
-          status: "active",
-          value,
-          context: {
-            currentStepId: "only",
-            editingStepId: null,
-            attemptId: "0123456789abcdef0123456789abcdef",
-          },
-          children: {},
-          historyValue: {},
-        });
+    it("doesn't save progress while the download is running", async () => {
+      const singleFlow = [makeStep("only")];
+      const { result } = renderHook(() =>
+        useFormStateWithProgress("download-test", singleFlow, getFormData),
+      );
+      await waitFor(() => expect(result.current.isLoading).toBe(false));
 
-        const { result } = renderHook(() =>
-          useFormStateWithProgress("stuck-test", singleFlow, getFormData),
-        );
+      act(() => {
+        result.current.send({ type: "START" });
+        result.current.send({ type: "GOTO_REVIEW" });
+      });
+      vi.mocked(db.saveFormProgress).mockClear();
+      act(() => {
+        result.current.send({ type: "DOWNLOAD" });
+      });
 
-        await waitFor(() => expect(result.current.isLoading).toBe(false));
-        expect(result.current.phase).toBe("review");
-      },
-    );
+      expect(result.current.phase).toBe("downloading");
+      expect(db.saveFormProgress).not.toHaveBeenCalled();
+    });
 
     it("persists the complete state so the user returns to the completion page", async () => {
       const singleFlow = [makeStep("only")];

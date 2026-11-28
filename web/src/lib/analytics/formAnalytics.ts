@@ -1,26 +1,23 @@
 import type { Step } from "#constants/forms";
 import {
-  type AttemptReport,
   type FormMachineContext,
-  type FormStartedReport,
+  type FormPhase,
   getPhase,
   type ProvidedFormActions,
   SCREEN_STEP_IDS,
-  type StepChangeReport,
-  timedStepIdOf,
 } from "#lib/forms/createFormMachine";
 import type { FormAttemptSummary, FormEvent } from "./formEventSchema";
 
-type Placement = FormEvent["placement"];
+export type Placement = FormEvent["placement"];
 type ErrorType = NonNullable<FormEvent["error_type"]>;
 
-const summaries = new Map<string, FormAttemptSummary>();
+export const placementOf = (inline: boolean): Placement =>
+  inline ? "guide" : "form_page";
 
-export function getAttemptSummary(
-  formId: string,
-): FormAttemptSummary | undefined {
-  return summaries.get(formId);
-}
+const UNTIMED_STEP_IDS = new Set<string>([
+  SCREEN_STEP_IDS.title,
+  SCREEN_STEP_IDS.complete,
+]);
 
 function sendEvent(event: FormEvent) {
   if (typeof navigator === "undefined" || !navigator.sendBeacon) return;
@@ -38,6 +35,13 @@ export function trackStepsLoadFailed(formId: string, placement: Placement) {
     placement,
     error_type: "steps_load_failed",
   });
+}
+
+function stepIdOf(phase: FormPhase, context: FormMachineContext) {
+  if (phase === "filling") return context.currentStepId;
+  if (phase === "editing") return context.editingStepId;
+  if (phase === "review") return SCREEN_STEP_IDS.review;
+  return null;
 }
 
 interface CreateFormTrackerOptions {
@@ -58,7 +62,6 @@ export function createFormTracker({
   placement,
 }: CreateFormTrackerOptions) {
   let attemptId: string | null = null;
-  let startedAttemptId: string | null = null;
   let stepId: string | null = null;
   let stepStartedAt = 0;
   let activeMs = 0;
@@ -70,11 +73,9 @@ export function createFormTracker({
     sendEvent({
       form_id: formId,
       placement,
-      ...(attemptId ? { attempt_id: attemptId } : {}),
+      attempt_id: attemptId ?? undefined,
       ...event,
     });
-
-  const stepFields = () => (stepId ? { step_id: stepId } : {});
 
   const positionOf = (id: string) => {
     if (id === SCREEN_STEP_IDS.title) return 0;
@@ -82,9 +83,6 @@ export function createFormTracker({
     if (id === SCREEN_STEP_IDS.complete) return steps.length + 2;
     return steps.findIndex((step) => step.id === id) + 1;
   };
-
-  const isTimed = (id: string) =>
-    id !== SCREEN_STEP_IDS.title && id !== SCREEN_STEP_IDS.complete;
 
   const elapsed = () =>
     activeMs + (runningSince === null ? 0 : performance.now() - runningSince);
@@ -104,42 +102,30 @@ export function createFormTracker({
   const msOnStep = () => Math.round(elapsed() - stepStartedAt);
 
   const enterStep = (id: string | null) => {
-    stepId = id;
+    stepId = id && !UNTIMED_STEP_IDS.has(id) ? id : null;
     stepStartedAt = elapsed();
-    if (id) resume();
+    if (stepId) resume();
     else pause();
-  };
-
-  const updateSummary = () => {
-    summaries.set(formId, {
-      active_ms: Math.round(elapsed()),
-      slowest_step_id: slowestStep?.id,
-      slowest_step_ms: slowestStep?.ms,
-      back_count: backCount,
-    });
   };
 
   const trackError = (errorType: ErrorType, fieldName?: string) => {
     send({
       event: "error_occurred",
       error_type: errorType,
-      ...stepFields(),
-      ...(fieldName ? { field_name: fieldName } : {}),
+      step_id: stepId ?? undefined,
+      field_name: fieldName,
     });
   };
 
   const actions: ProvidedFormActions = {
-    reportFormStarted: (_, report: FormStartedReport) => {
-      attemptId = report.attemptId;
-      if (attemptId !== startedAttemptId) {
-        startedAttemptId = attemptId;
-        send({ event: "form_started" });
-      }
-      enterStep(report.stepId);
+    reportFormStarted: ({ context }) => {
+      const isNewAttempt = context.attemptId !== attemptId;
+      attemptId = context.attemptId ?? null;
+      if (isNewAttempt) send({ event: "form_started" });
+      enterStep(context.currentStepId);
     },
-    reportStepChange: (_, report: StepChangeReport) => {
-      const { fromStepId, toStepId } = report;
-      attemptId = report.attemptId;
+    reportStepChange: ({ context }, { fromStepId, toStepId }) => {
+      attemptId = context.attemptId ?? null;
       const ms = msOnStep();
       if (
         fromStepId !== SCREEN_STEP_IDS.review &&
@@ -154,17 +140,10 @@ export function createFormTracker({
         to_step_id: toStepId,
         ms_active_on_step: ms,
       });
-      enterStep(isTimed(toStepId) ? toStepId : null);
-      updateSummary();
+      enterStep(toStepId);
     },
-    reportFormDownloaded: (_, report: AttemptReport) => {
-      attemptId = report.attemptId;
-      send({ event: "form_downloaded" });
-    },
-    reportDownloadFailed: (_, report: AttemptReport) => {
-      attemptId = report.attemptId;
-      trackError("download_failed");
-    },
+    reportFormDownloaded: () => send({ event: "form_downloaded" }),
+    reportDownloadFailed: () => trackError("download_failed"),
   };
 
   /** Picks up timing from the machine's first snapshot. */
@@ -176,9 +155,15 @@ export function createFormTracker({
     context: FormMachineContext;
   }) => {
     attemptId = context.attemptId ?? null;
-    startedAttemptId = attemptId;
-    enterStep(timedStepIdOf(getPhase(value), context));
+    enterStep(stepIdOf(getPhase(value), context));
   };
+
+  const getSummary = (): FormAttemptSummary => ({
+    active_ms: Math.round(elapsed()),
+    slowest_step_id: slowestStep?.id,
+    slowest_step_ms: slowestStep?.ms,
+    back_count: backCount,
+  });
 
   const connect = () => {
     const onVisibilityChange = () => {
@@ -189,7 +174,7 @@ export function createFormTracker({
       if (!stepId) return;
       send({
         event: "page_closed",
-        ...stepFields(),
+        step_id: stepId,
         ms_active_on_step: msOnStep(),
       });
       stepStartedAt = elapsed();
@@ -202,7 +187,5 @@ export function createFormTracker({
     };
   };
 
-  return { actions, onStart, trackError, connect };
+  return { actions, onStart, trackError, getSummary, connect };
 }
-
-export type FormTracker = ReturnType<typeof createFormTracker>;

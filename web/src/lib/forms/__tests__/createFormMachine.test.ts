@@ -179,7 +179,10 @@ describe("analytics coverage", () => {
         const name = `${stateKey}.${eventType}`;
         const reports = transitions.some((transition) =>
           transition.actions.some((action) =>
-            String((action as { type?: unknown }).type).startsWith("report"),
+            (typeof action === "string"
+              ? action
+              : String((action as { type?: unknown }).type)
+            ).startsWith("report"),
           ),
         );
         if (reports === SILENT_TRANSITIONS.has(name)) unreported.push(name);
@@ -187,11 +190,5 @@ describe("analytics coverage", () => {
     }
 
     expect(unreported).toEqual([]);
-  });
-});
-
-describe("getPhase renamed phases", () => {
-  it("reads progress saved as submitting as the review screen", () => {
-    expect(getPhase("submitting")).toBe("review");
   });
 });
