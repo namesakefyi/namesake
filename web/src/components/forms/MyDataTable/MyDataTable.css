@@ -8,7 +8,7 @@
 
 .my-data-heading {
   padding-block-end: var(--space-2xs);
-  margin-block: var(--space-m) var(--space-2xs);
+  margin-block: var(--space-m) var(--space-s);
   font-size: var(--step-1);
   border-bottom: 1px solid var(--border-color);
 }
@@ -26,35 +26,5 @@
 
   &:not(:last-child) {
     padding-block-end: var(--space-l);
-  }
-}
-
-.my-data-table {
-  width: 100%;
-  border-collapse: collapse;
-
-  th,
-  td {
-    padding: var(--space-2xs) var(--space-s);
-    vertical-align: top;
-    text-align: left;
-  }
-
-  th {
-    width: 50%;
-    padding-inline-start: 0;
-    font-weight: var(--weight-bold);
-  }
-
-  tbody tr {
-    position: relative;
-  }
-
-  tbody tr:not(:last-child)::after {
-    position: absolute;
-    inset-inline: 0;
-    bottom: 0;
-    content: "";
-    border-bottom: 1px dotted var(--border-color);
   }
 }

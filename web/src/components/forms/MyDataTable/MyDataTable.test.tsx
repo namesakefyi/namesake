@@ -59,16 +59,16 @@ describe("MyDataTable", () => {
     await screen.findByRole("heading", { name: "Common answers" });
 
     const shared = getSection("Common answers");
-    expect(shared.getByRole("rowheader")).toHaveTextContent("Old first name");
-    expect(shared.getByRole("cell")).toHaveTextContent("Sylvia");
+    expect(shared.getByRole("term")).toHaveTextContent("Old first name:");
+    expect(shared.getByRole("definition")).toHaveTextContent("Sylvia");
 
     const courtOrder = getSection("Court Order");
-    const rowHeaders = courtOrder.getAllByRole("rowheader");
-    expect(rowHeaders[0]).toHaveTextContent("Phone number");
-    expect(courtOrder.getAllByRole("cell")[0]).toHaveTextContent(
+    const terms = courtOrder.getAllByRole("term");
+    expect(terms[0]).toHaveTextContent("Phone number:");
+    expect(courtOrder.getAllByRole("definition")[0]).toHaveTextContent(
       "(617) 555-0100",
     );
-    expect(rowHeaders).toHaveLength(2);
+    expect(terms).toHaveLength(2);
 
     expect(screen.getByRole("link", { name: "Court Order" })).toHaveAttribute(
       "href",
@@ -82,8 +82,8 @@ describe("MyDataTable", () => {
     ).not.toBeInTheDocument();
 
     const other = getSection("Other answers");
-    expect(other.getByRole("rowheader")).toHaveTextContent("unknownField");
-    expect(other.getByRole("cell")).toHaveTextContent("Leftover");
+    expect(other.getByRole("term")).toHaveTextContent("unknownField:");
+    expect(other.getByRole("definition")).toHaveTextContent("Leftover");
   });
 
   it("empties the list after clearing all data", async () => {
@@ -96,7 +96,7 @@ describe("MyDataTable", () => {
     await user.click(screen.getByRole("button", { name: /clear all data/i }));
 
     await waitFor(() => {
-      expect(screen.queryAllByRole("table")).toHaveLength(0);
+      expect(screen.queryAllByRole("term")).toHaveLength(0);
     });
     expect(screen.getByText(/no form responses/i)).toBeInTheDocument();
     expect(screen.getByText(/as you fill out forms/i)).toBeInTheDocument();

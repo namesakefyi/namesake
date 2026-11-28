@@ -10,6 +10,7 @@ import type { FormData } from "#lib/forms/questions";
 import { type ReviewField, toReviewField } from "#lib/forms/toReviewField";
 import { Heading } from "../../common/Content";
 import { ClearDataButton } from "../ClearDataButton";
+import { FormReviewList } from "../FormReviewTable";
 import { StoredDataSummary } from "../StoredDataSummary";
 import "./MyDataTable.css";
 
@@ -126,22 +127,7 @@ export function MyDataTable() {
           <Heading level={2} className="my-data-heading">
             {group.href ? <a href={group.href}>{group.title}</a> : group.title}
           </Heading>
-          <table className="my-data-table">
-            <thead className="visually-hidden">
-              <tr>
-                <th scope="col">Question</th>
-                <th scope="col">Answer</th>
-              </tr>
-            </thead>
-            <tbody>
-              {group.rows.map((row) => (
-                <tr key={row.id}>
-                  <th scope="row">{row.label}</th>
-                  <td>{row.value}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          <FormReviewList fields={group.rows} />
         </section>
       ))}
     </div>
