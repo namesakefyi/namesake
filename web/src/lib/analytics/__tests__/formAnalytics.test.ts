@@ -44,7 +44,6 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-/** Runs a real form machine with the tracker's actions provided. */
 function startForm({
   formId = "ma/court-order",
   snapshot,
@@ -53,13 +52,10 @@ function startForm({
   snapshot?: ReturnType<Actor<FormMachine>["getPersistedSnapshot"]>;
 } = {}) {
   const tracker = createFormTracker({ formId, steps });
-  const machine = createFormMachine({ id: formId, steps }).provide({
-    actions: tracker.actions,
-  });
+  const machine = createFormMachine({ id: formId, steps });
   const actor = createActor(machine, snapshot ? { snapshot } : {});
   actor.start();
-  tracker.onStart(actor.getSnapshot());
-  const disconnect = tracker.connect();
+  const disconnect = tracker.connect(actor);
   cleanups.push(() => {
     disconnect();
     actor.stop();
@@ -70,7 +66,6 @@ function startForm({
   return { tracker, actor, send, disconnect };
 }
 
-/** A persisted snapshot of a form left at a given point. */
 function savedProgress(...events: FormMachineEvent[]) {
   const actor = createActor(createFormMachine({ id: "ma/court-order", steps }));
   actor.start();

@@ -134,7 +134,6 @@ function LoadedFormContainer({
     () => createFormTracker({ formId, steps }),
     [formId, steps],
   );
-  useEffect(() => tracker.connect(), [tracker]);
   const onSubmit = useCallback(
     () => downloadFormPacket(formId, { steps, data: getValues() }),
     [formId, steps, getValues],
@@ -148,7 +147,7 @@ function LoadedFormContainer({
     totalSteps,
     goNext,
     goBack,
-  } = useFormState(formId, steps, form.getValues, progress, tracker);
+  } = useFormState(formId, steps, form.getValues, progress, tracker.connect);
 
   // Warm the download's code while the person fills the form in.
   const isFilling = phase !== "title";

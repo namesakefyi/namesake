@@ -2,10 +2,6 @@ export const PRODUCTION_ORIGIN = "https://namesake.fyi";
 
 const ALLOWED_ORIGINS = [PRODUCTION_ORIGIN, "http://localhost:4321"];
 
-/**
- * Given a request, return its Origin header, or an empty string if it has
- * none.
- */
 export function getOrigin(request: Request): string {
   return request.headers.get("Origin") ?? "";
 }

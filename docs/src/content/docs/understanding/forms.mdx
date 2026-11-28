@@ -89,7 +89,7 @@ Forms can be lengthy, so it's important to save a user's progress as they go. Bo
 
 ## Analytics
 
-Transitions report anonymous analytics through `report*` actions declared in [`createFormMachine`](https://github.com/namesakefyi/namesake/blob/main/web/src/lib/forms/createFormMachine.ts). The [tracker](https://github.com/namesakefyi/namesake/blob/main/web/src/lib/analytics/formAnalytics.ts) supplies those actions, times each step, and sends events to the `form_events` table in Cloudflare. Events never include answers or anything that points to a person.
+Transitions in [`createFormMachine`](https://github.com/namesakefyi/namesake/blob/main/web/src/lib/forms/createFormMachine.ts) [emit](https://stately.ai/docs/event-emitter) events such as `stepChanged`. The [tracker](https://github.com/namesakefyi/namesake/blob/main/web/src/lib/analytics/formAnalytics.ts) listens for them, times each step, and sends anonymous events to the `form_events` table in Cloudflare. Events never include answers or anything that points to a person.
 
 ### Example flow
 

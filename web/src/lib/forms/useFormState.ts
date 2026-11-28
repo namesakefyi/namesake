@@ -8,7 +8,6 @@ import {
   type FormMachineContext,
   type FormPhase,
   getPhase,
-  type ProvidedFormActions,
 } from "./createFormMachine";
 import { getVisibleStepIds } from "./resolveFormVisibility";
 import { findNextStepIndex, findPrevStepIndex } from "./stepNavigation";
@@ -16,12 +15,7 @@ import { findNextStepIndex, findPrevStepIndex } from "./stepNavigation";
 type FormActor = ReturnType<typeof createActor<FormMachine>>;
 type FormSnapshot = ReturnType<FormActor["getSnapshot"]>;
 
-export interface FormStateAnalytics {
-  /** Implementations of the machine's `report*` actions. */
-  actions: ProvidedFormActions;
-  /** Called once with the first snapshot, which may be restored progress. */
-  onStart: (snapshot: FormSnapshot) => void;
-}
+export type ConnectFormActor = (actor: FormActor) => () => void;
 
 export interface UseFormStateReturn {
   /** Whether the hook is still loading persisted state from IndexedDB. */
@@ -94,7 +88,7 @@ function useFormActor(
   savedSnapshot: unknown,
   isLoading: boolean,
   formId: string,
-  onStart?: (snapshot: FormSnapshot) => void,
+  connect?: ConnectFormActor,
 ) {
   const actorRef = useRef<FormActor | null>(null);
   const [state, setState] = useState<FormSnapshot | null>(null);
@@ -126,15 +120,16 @@ function useFormActor(
 
     actor.start();
     setState(actor.getSnapshot());
-    onStart?.(actor.getSnapshot());
+    const disconnect = connect?.(actor);
     persist();
 
     return () => {
       subscription.unsubscribe();
+      disconnect?.();
       actor.stop();
       actorRef.current = null;
     };
-  }, [isLoading, savedSnapshot, machine, formId, onStart]);
+  }, [isLoading, savedSnapshot, machine, formId, connect]);
 
   const send: FormActor["send"] = useCallback((event) => {
     actorRef.current?.send(event);
@@ -148,21 +143,19 @@ export function useFormState(
   steps: readonly Step[],
   getFormData: () => Record<string, any>,
   { isLoading, savedSnapshot }: PersistedSnapshot,
-  analytics?: FormStateAnalytics,
+  connect?: ConnectFormActor,
 ): UseFormStateReturn {
-  const machine = useMemo(() => {
-    const formMachine = createFormMachine({ id: formId, steps });
-    return analytics
-      ? formMachine.provide({ actions: analytics.actions })
-      : formMachine;
-  }, [formId, steps, analytics]);
+  const machine = useMemo(
+    () => createFormMachine({ id: formId, steps }),
+    [formId, steps],
+  );
 
   const { actorRef, state, send } = useFormActor(
     machine,
     restorableSnapshot(savedSnapshot, steps),
     isLoading,
     formId,
-    analytics?.onStart,
+    connect,
   );
 
   const context = state?.context as FormMachineContext | undefined;

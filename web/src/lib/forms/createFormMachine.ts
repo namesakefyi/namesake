@@ -1,4 +1,4 @@
-import { assign, setup } from "xstate";
+import { assign, emit, setup } from "xstate";
 import type { Step } from "#constants/forms";
 import { createAttemptId } from "./createAttemptId";
 
@@ -27,20 +27,17 @@ export type FormMachineEvent =
   | { type: "DOWNLOAD_DONE" }
   | { type: "DOWNLOAD_ERROR" };
 
-/**
- * Screens that aren't form steps are reported as steps with these ids, so
- * every step change has both ends.
- */
 export const SCREEN_STEP_IDS = {
   title: "title",
   review: "review",
   complete: "complete",
 } as const;
 
-export interface StepChangeReport {
-  fromStepId: string;
-  toStepId: string;
-}
+export type FormMachineEmitted =
+  | { type: "formStarted" }
+  | { type: "stepChanged"; fromStepId: string | null; toStepId: string | null }
+  | { type: "formDownloaded" }
+  | { type: "downloadFailed" };
 
 interface CreateFormMachineOptions {
   id: string;
@@ -49,10 +46,6 @@ interface CreateFormMachineOptions {
 
 export type FormMachine = ReturnType<typeof createFormMachine>;
 
-export type ProvidedFormActions = NonNullable<
-  Parameters<FormMachine["provide"]>[0]["actions"]
->;
-
 /**
  * Creates a flat state machine for a multi-step form.
  *
@@ -60,36 +53,15 @@ export type ProvidedFormActions = NonNullable<
  * target step using `findNextStepIndex` / `findPrevStepIndex` and dispatches
  * `GOTO_STEP`, `GOTO_REVIEW`, or `GOTO_TITLE`. This keeps guard
  * evaluation (which depends on live form data) outside the machine.
- *
- * Transitions report analytics through the `report*` actions, which do
- * nothing until an implementation is provided with `machine.provide()`.
  */
 export function createFormMachine({ id, steps }: CreateFormMachineOptions) {
   const firstStepId = steps[0].id;
-
-  type ReportArgs = { context: FormMachineContext; event: FormMachineEvent };
-  type StepIdSource = string | ((args: ReportArgs) => string | null);
-
-  const resolveStepId = (source: StepIdSource, args: ReportArgs) =>
-    (typeof source === "string" ? source : source(args)) ?? "";
-
-  const reportStepChange = (from: StepIdSource, to: StepIdSource) => ({
-    type: "reportStepChange" as const,
-    params: (args: ReportArgs): StepChangeReport => ({
-      fromStepId: resolveStepId(from, args),
-      toStepId: resolveStepId(to, args),
-    }),
-  });
-
-  const currentStep = ({ context }: ReportArgs) => context.currentStepId;
-  const editingStep = ({ context }: ReportArgs) => context.editingStepId;
-  const eventStep = ({ event }: ReportArgs) =>
-    "stepId" in event ? event.stepId : null;
 
   return setup({
     types: {
       context: {} as FormMachineContext,
       events: {} as FormMachineEvent,
+      emitted: {} as FormMachineEmitted,
       tags: "unsaved" as const,
     },
     actions: {
@@ -97,10 +69,6 @@ export function createFormMachine({ id, steps }: CreateFormMachineOptions) {
         currentStepId: ({ event }) =>
           event.type === "GOTO_STEP" ? event.stepId : null,
       }),
-      reportFormStarted: () => {},
-      reportStepChange: (_, _report: StepChangeReport) => {},
-      reportFormDownloaded: () => {},
-      reportDownloadFailed: () => {},
     },
   }).createMachine({
     id,
@@ -121,7 +89,7 @@ export function createFormMachine({ id, steps }: CreateFormMachineOptions) {
                 attemptId: ({ context }) =>
                   context.attemptId ?? createAttemptId(),
               }),
-              "reportFormStarted",
+              emit({ type: "formStarted" }),
             ],
           },
         },
@@ -130,17 +98,29 @@ export function createFormMachine({ id, steps }: CreateFormMachineOptions) {
         on: {
           GOTO_STEP: {
             actions: [
-              reportStepChange(currentStep, eventStep),
+              emit(({ context, event }) => ({
+                type: "stepChanged",
+                fromStepId: context.currentStepId,
+                toStepId: event.stepId,
+              })),
               "setCurrentStep",
             ],
           },
           GOTO_REVIEW: {
             target: "review",
-            actions: reportStepChange(currentStep, SCREEN_STEP_IDS.review),
+            actions: emit(({ context }) => ({
+              type: "stepChanged",
+              fromStepId: context.currentStepId,
+              toStepId: SCREEN_STEP_IDS.review,
+            })),
           },
           GOTO_TITLE: {
             target: "title",
-            actions: reportStepChange(currentStep, SCREEN_STEP_IDS.title),
+            actions: emit(({ context }) => ({
+              type: "stepChanged",
+              fromStepId: context.currentStepId,
+              toStepId: SCREEN_STEP_IDS.title,
+            })),
           },
         },
       },
@@ -149,18 +129,23 @@ export function createFormMachine({ id, steps }: CreateFormMachineOptions) {
           EDIT_STEP: {
             target: "editing",
             actions: [
-              reportStepChange(SCREEN_STEP_IDS.review, eventStep),
-              assign({
-                editingStepId: ({ event }) =>
-                  event.type === "EDIT_STEP" ? event.stepId : null,
-              }),
+              emit(({ event }) => ({
+                type: "stepChanged",
+                fromStepId: SCREEN_STEP_IDS.review,
+                toStepId: event.stepId,
+              })),
+              assign({ editingStepId: ({ event }) => event.stepId }),
             ],
           },
           DOWNLOAD: "downloading",
           GOTO_STEP: {
             target: "filling",
             actions: [
-              reportStepChange(SCREEN_STEP_IDS.review, eventStep),
+              emit(({ event }) => ({
+                type: "stepChanged",
+                fromStepId: SCREEN_STEP_IDS.review,
+                toStepId: event.stepId,
+              })),
               "setCurrentStep",
             ],
           },
@@ -171,7 +156,11 @@ export function createFormMachine({ id, steps }: CreateFormMachineOptions) {
           SAVE_EDIT: {
             target: "review",
             actions: [
-              reportStepChange(editingStep, SCREEN_STEP_IDS.review),
+              emit(({ context }) => ({
+                type: "stepChanged",
+                fromStepId: context.editingStepId,
+                toStepId: SCREEN_STEP_IDS.review,
+              })),
               assign({ editingStepId: null }),
             ],
           },
@@ -183,16 +172,17 @@ export function createFormMachine({ id, steps }: CreateFormMachineOptions) {
           DOWNLOAD_DONE: {
             target: "complete",
             actions: [
-              reportStepChange(
-                SCREEN_STEP_IDS.review,
-                SCREEN_STEP_IDS.complete,
-              ),
-              "reportFormDownloaded",
+              emit({
+                type: "stepChanged",
+                fromStepId: SCREEN_STEP_IDS.review,
+                toStepId: SCREEN_STEP_IDS.complete,
+              }),
+              emit({ type: "formDownloaded" }),
             ],
           },
           DOWNLOAD_ERROR: {
             target: "review",
-            actions: "reportDownloadFailed",
+            actions: emit({ type: "downloadFailed" }),
           },
         },
       },

@@ -164,31 +164,28 @@ describe("getPhase", () => {
   });
 });
 
-describe("analytics coverage", () => {
+describe("emitted events", () => {
   const SILENT_TRANSITIONS = new Set(["review.DOWNLOAD"]);
 
-  it("reports analytics from every transition, unless it's listed as silent", () => {
+  it("emits from every transition, unless it's listed as silent", () => {
     const machine = createFormMachine({
       id: "coverage",
       steps: [makeStep("a"), makeStep("b")],
     });
-    const unreported: string[] = [];
+    const mismatched: string[] = [];
 
     for (const [stateKey, stateNode] of Object.entries(machine.root.states)) {
       for (const [eventType, transitions] of stateNode.transitions) {
         const name = `${stateKey}.${eventType}`;
-        const reports = transitions.some((transition) =>
-          transition.actions.some((action) =>
-            (typeof action === "string"
-              ? action
-              : String((action as { type?: unknown }).type)
-            ).startsWith("report"),
+        const emits = transitions.some((transition) =>
+          transition.actions.some(
+            (action) => (action as { type?: unknown }).type === "xstate.emit",
           ),
         );
-        if (reports === SILENT_TRANSITIONS.has(name)) unreported.push(name);
+        if (emits === SILENT_TRANSITIONS.has(name)) mismatched.push(name);
       }
     }
 
-    expect(unreported).toEqual([]);
+    expect(mismatched).toEqual([]);
   });
 });

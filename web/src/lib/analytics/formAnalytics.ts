@@ -1,9 +1,10 @@
+import type { Actor } from "xstate";
 import type { Step } from "#constants/forms";
 import {
+  type FormMachine,
   type FormMachineContext,
   type FormPhase,
   getPhase,
-  type ProvidedFormActions,
   SCREEN_STEP_IDS,
 } from "#lib/forms/createFormMachine";
 import type { FormAttemptSummary, FormEvent } from "./formEventSchema";
@@ -44,12 +45,6 @@ interface CreateFormTrackerOptions {
   steps: readonly Step[];
 }
 
-/**
- * Times each step and sends anonymous events. The form machine decides
- * what to report through its `report*` actions; this tracker supplies them
- * as `actions`. Each `ms_active_on_step` covers a separate stretch of active
- * time, so adding them up for one attempt gives its total across sittings.
- */
 export function createFormTracker({ formId, steps }: CreateFormTrackerOptions) {
   let attemptId: string | null = null;
   let stepId: string | null = null;
@@ -106,47 +101,6 @@ export function createFormTracker({ formId, steps }: CreateFormTrackerOptions) {
     });
   };
 
-  const actions: ProvidedFormActions = {
-    reportFormStarted: ({ context }) => {
-      const isNewAttempt = context.attemptId !== attemptId;
-      attemptId = context.attemptId ?? null;
-      if (isNewAttempt) send({ event: "form_started" });
-      enterStep(context.currentStepId);
-    },
-    reportStepChange: ({ context }, { fromStepId, toStepId }) => {
-      attemptId = context.attemptId ?? null;
-      const ms = msOnStep();
-      if (
-        fromStepId !== SCREEN_STEP_IDS.review &&
-        (!slowestStep || ms > slowestStep.ms)
-      ) {
-        slowestStep = { id: fromStepId, ms };
-      }
-      if (positionOf(toStepId) < positionOf(fromStepId)) backCount++;
-      send({
-        event: "step_changed",
-        step_id: fromStepId,
-        to_step_id: toStepId,
-        ms_active_on_step: ms,
-      });
-      enterStep(toStepId);
-    },
-    reportFormDownloaded: () => send({ event: "form_downloaded" }),
-    reportDownloadFailed: () => trackError("download_failed"),
-  };
-
-  /** Picks up timing from the machine's first snapshot. */
-  const onStart = ({
-    value,
-    context,
-  }: {
-    value: unknown;
-    context: FormMachineContext;
-  }) => {
-    attemptId = context.attemptId ?? null;
-    enterStep(stepIdOf(getPhase(value), context));
-  };
-
   const getSummary = (): FormAttemptSummary => ({
     active_ms: Math.round(elapsed()),
     slowest_step_id: slowestStep?.id,
@@ -154,7 +108,45 @@ export function createFormTracker({ formId, steps }: CreateFormTrackerOptions) {
     back_count: backCount,
   });
 
-  const connect = () => {
+  const connect = (actor: Actor<FormMachine>) => {
+    const readAttemptId = () => actor.getSnapshot().context.attemptId ?? null;
+    const { value, context } = actor.getSnapshot();
+    attemptId = readAttemptId();
+    enterStep(stepIdOf(getPhase(value), context));
+
+    const subscriptions = [
+      actor.on("formStarted", () => {
+        const isNewAttempt = readAttemptId() !== attemptId;
+        attemptId = readAttemptId();
+        if (isNewAttempt) send({ event: "form_started" });
+        enterStep(actor.getSnapshot().context.currentStepId);
+      }),
+      actor.on("stepChanged", ({ fromStepId, toStepId }) => {
+        attemptId = readAttemptId();
+        if (fromStepId) {
+          const ms = msOnStep();
+          if (
+            fromStepId !== SCREEN_STEP_IDS.review &&
+            (!slowestStep || ms > slowestStep.ms)
+          ) {
+            slowestStep = { id: fromStepId, ms };
+          }
+          if (toStepId && positionOf(toStepId) < positionOf(fromStepId)) {
+            backCount++;
+          }
+          send({
+            event: "step_changed",
+            step_id: fromStepId,
+            to_step_id: toStepId ?? undefined,
+            ms_active_on_step: ms,
+          });
+        }
+        enterStep(toStepId);
+      }),
+      actor.on("formDownloaded", () => send({ event: "form_downloaded" })),
+      actor.on("downloadFailed", () => trackError("download_failed")),
+    ];
+
     const onVisibilityChange = () => {
       if (document.visibilityState === "hidden") pause();
       else resume();
@@ -170,11 +162,13 @@ export function createFormTracker({ formId, steps }: CreateFormTrackerOptions) {
     };
     document.addEventListener("visibilitychange", onVisibilityChange);
     window.addEventListener("pagehide", onPageHide);
+
     return () => {
+      for (const subscription of subscriptions) subscription.unsubscribe();
       document.removeEventListener("visibilitychange", onVisibilityChange);
       window.removeEventListener("pagehide", onPageHide);
     };
   };
 
-  return { actions, onStart, trackError, getSummary, connect };
+  return { connect, trackError, getSummary };
 }
