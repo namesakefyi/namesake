@@ -5,7 +5,7 @@ annotation: box
 color: brown
 ---
 
-**Last updated: November 23, 2026**
+**Last updated: November 28, 2026**
 
 From everyone at Namesake, thank you for using our services! We build them to help you navigate the legal name and gender marker change process with dignity and ease. Because we don’t know everyone who uses Namesake personally, we have to put in place some Terms of Service to help keep the ship afloat.
 
