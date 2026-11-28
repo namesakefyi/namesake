@@ -1,6 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { FormProvider } from "react-hook-form";
 import type { FormDefinition, Step } from "#constants/forms";
+import {
+  createFormTracker,
+  describeError,
+  trackBlankDownload,
+  trackStepsLoadFailed,
+} from "#lib/analytics/formAnalytics";
 import { downloadFormPacket } from "#lib/forms/downloadFormPacket";
 import { loadFormDownload, loadFormSteps } from "#lib/forms/loadForm";
 import { useFormData } from "#lib/forms/useFormData";
@@ -48,6 +54,7 @@ function useFormSteps(formId: string): readonly Step[] | undefined {
       })
       .catch((error) => {
         console.error(`Failed to load form "${formId}":`, error);
+        trackStepsLoadFailed(formId, error);
       });
     return () => {
       isCurrent = false;
@@ -71,10 +78,10 @@ function TitleStep({
   totalSteps = form.stepCount,
   onStart,
 }: FormContainerProps & { totalSteps?: number; onStart?: () => void }) {
-  const onDownloadBlank = useCallback(
-    () => downloadFormPacket(form.id),
-    [form.id],
-  );
+  const onDownloadBlank = useCallback(() => {
+    trackBlankDownload(form.id);
+    return downloadFormPacket(form.id);
+  }, [form.id]);
   return (
     <FormTitleStep
       title={form.title}
@@ -124,6 +131,7 @@ function LoadedFormContainer({
   const { id: formId, title, description, costs } = formProp;
   const form = useFormData(steps);
   const { getValues } = form;
+  const tracker = useMemo(() => createFormTracker(formId), [formId]);
   const onSubmit = useCallback(
     () => downloadFormPacket(formId, { steps, data: getValues() }),
     [formId, steps, getValues],
@@ -133,11 +141,12 @@ function LoadedFormContainer({
     phase,
     send,
     activeStep,
+    attemptId,
     currentStepIndex,
     totalSteps,
     goNext,
     goBack,
-  } = useFormState(formId, steps, form.getValues, progress);
+  } = useFormState(formId, steps, form.getValues, progress, tracker.connect);
 
   // Warm the download's code while the person fills the form in.
   const isFilling = phase !== "title";
@@ -218,14 +227,14 @@ function LoadedFormContainer({
           return;
         case "review":
           setSubmitError(null);
-          send({ type: "SUBMIT" });
+          send({ type: "DOWNLOAD" });
           try {
             await onSubmit();
-            send({ type: "SUBMIT_DONE" });
+            send({ type: "DOWNLOAD_DONE" });
             scrollToFormTop();
           } catch (error) {
             console.error("Form submission failed:", error);
-            send({ type: "SUBMIT_ERROR" });
+            send({ type: "DOWNLOAD_ERROR", details: describeError(error) });
             setSubmitError(
               "Something went wrong while generating your download. Please try again.",
             );
@@ -236,6 +245,20 @@ function LoadedFormContainer({
       }
     },
     [phase, send, onSubmit, onNext, scrollToFormTop, focusStepContent],
+  );
+
+  const onRedownload = useCallback(async () => {
+    try {
+      await onSubmit();
+    } catch (error) {
+      tracker.trackError("redownload_failed", describeError(error));
+      throw error;
+    }
+  }, [onSubmit, tracker]);
+
+  const onValidationError = useCallback(
+    (details: string) => tracker.trackError("step_change_failed", details),
+    [tracker],
   );
 
   const currentStepComponent = useMemo(() => {
@@ -257,14 +280,15 @@ function LoadedFormContainer({
         return <FormStep key={activeStep.id} step={activeStep} />;
       }
       case "review":
-      case "submitting":
+      case "downloading":
         return <FormReviewStep steps={steps} />;
       case "complete":
         return (
           <FormCompleteStep
+            attemptId={attemptId}
             title={title}
             formId={formId}
-            onRedownload={onSubmit}
+            onRedownload={onRedownload}
             inline={inline}
             headingLevel={inline ? 2 : 1}
           />
@@ -282,8 +306,9 @@ function LoadedFormContainer({
     formId,
     totalSteps,
     onStart,
-    onSubmit,
+    onRedownload,
     inline,
+    attemptId,
   ]);
 
   const showNavigation = !["title", "complete"].includes(phase);
@@ -301,6 +326,7 @@ function LoadedFormContainer({
       onEditStep,
       submitError,
       costs,
+      onValidationError,
     }),
     [
       onNext,
@@ -314,6 +340,7 @@ function LoadedFormContainer({
       onEditStep,
       submitError,
       costs,
+      onValidationError,
     ],
   );
 

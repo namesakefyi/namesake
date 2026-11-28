@@ -51,7 +51,7 @@ describe("getFormStatus", () => {
   });
 
   it("returns 'inProgress' for submitting phase", async () => {
-    vi.mocked(getFormProgress).mockResolvedValue({ value: "submitting" });
+    vi.mocked(getFormProgress).mockResolvedValue({ value: "downloading" });
     expect(await getFormStatus("some-form")).toBe("inProgress");
   });
 

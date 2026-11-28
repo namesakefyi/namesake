@@ -4,6 +4,7 @@ import { migration as renameFormFieldsToFormData } from "./002-rename-form-field
 import { migration as fixFormDataForSafari } from "./003-fix-form-data-for-safari";
 import { migration as keyFormProgressByFormId } from "./004-key-form-progress-by-form-id";
 import { migration as renameFormFields } from "./005-rename-form-fields";
+import { migration as prepareFormProgressForAnalytics } from "./006-prepare-form-progress-for-analytics";
 
 export const migrations: Migration[] = [
   createFormFields,
@@ -11,4 +12,5 @@ export const migrations: Migration[] = [
   fixFormDataForSafari,
   keyFormProgressByFormId,
   renameFormFields,
+  prepareFormProgressForAnalytics,
 ];

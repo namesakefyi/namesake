@@ -11,7 +11,7 @@ import { useFormStep } from "../FormContainer/FormStepContext";
 import { FormStepQuestions } from "./FormStepQuestions";
 import "./FormStep.css";
 import clsx from "clsx";
-import { useId } from "react";
+import { useId, useRef } from "react";
 
 export interface FormStepProps {
   step: Step;
@@ -22,17 +22,44 @@ export interface FormStepProps {
   className?: string;
 }
 
+const VALIDITY_CHECKS = [
+  "valueMissing",
+  "typeMismatch",
+  "patternMismatch",
+  "tooLong",
+  "tooShort",
+  "rangeUnderflow",
+  "rangeOverflow",
+  "stepMismatch",
+  "badInput",
+  "customError",
+] as const satisfies readonly (keyof ValidityState)[];
+
 export function FormStep({ step, className }: FormStepProps) {
   const data = useWatch() as FormData;
   const title = resolveText(step.title, data);
   const description = resolveText(step.description, data);
   const titleId = slugify(title);
   const descriptionId = useId();
-  const { onSubmit, phase } = useFormStep();
+  const { onSubmit, phase, onValidationError } = useFormStep();
+  const isReportingInvalid = useRef(false);
 
   const handleSubmit = (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     onSubmit(e);
+  };
+
+  const handleInvalid = (e: React.InvalidEvent<HTMLFormElement>) => {
+    if (isReportingInvalid.current) return;
+    isReportingInvalid.current = true;
+    setTimeout(() => {
+      isReportingInvalid.current = false;
+    });
+    const { name, validity } = e.target as Partial<HTMLInputElement>;
+    const failedChecks = VALIDITY_CHECKS.filter((check) => validity?.[check]);
+    onValidationError?.(
+      `${name || "unnamed field"}: ${failedChecks.join(", ")}`,
+    );
   };
 
   return (
@@ -41,6 +68,7 @@ export function FormStep({ step, className }: FormStepProps) {
       aria-labelledby={titleId}
       aria-describedby={description ? descriptionId : undefined}
       onSubmit={handleSubmit}
+      onInvalidCapture={handleInvalid}
       tabIndex={-1}
     >
       <header>

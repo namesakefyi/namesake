@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Step } from "#constants/forms";
 import * as db from "#db/database";
+import { mockSendBeacon } from "#lib/analytics/__tests__/mockSendBeacon";
 import { q } from "#lib/forms/questions";
 import { FormContainer, type FormContainerProps } from "./FormContainer";
 
@@ -228,5 +229,68 @@ describe("FormContainer", () => {
 
     await start(user);
     expect(loadFormDownload).toHaveBeenCalledWith("ma/court-order");
+  });
+
+  describe("analytics events", () => {
+    let sentEvents: ReturnType<typeof mockSendBeacon>;
+
+    beforeEach(() => {
+      sentEvents = mockSendBeacon();
+    });
+
+    it("sends anonymous start and step events as the person moves through", async () => {
+      const user = userEvent.setup();
+      render(<FormContainer form={testForm} />);
+
+      await start(user);
+      await user.click(screen.getByRole("button", { name: "Next step" }));
+
+      expect(sentEvents()).toEqual([
+        expect.objectContaining({
+          event: "form_started",
+          to_step_id: "plain",
+        }),
+        expect.objectContaining({
+          event: "step_changed",
+          step_id: "plain",
+          to_step_id: "review",
+        }),
+      ]);
+    });
+
+    it("reports the field when a step can't be submitted", async () => {
+      vi.mocked(loadFormSteps).mockResolvedValue([
+        { id: "contact", title: "Contact", questions: [q.email("email")] },
+      ]);
+      const user = userEvent.setup();
+      render(<FormContainer form={testForm} />);
+
+      await start(user);
+      await user.type(screen.getByLabelText("Email address"), "not-an-email");
+      await user.click(screen.getByRole("button", { name: "Continue" }));
+
+      expect(sentEvents()).toContainEqual(
+        expect.objectContaining({
+          event: "step_change_failed",
+          step_id: "contact",
+          error_details: "email: typeMismatch",
+        }),
+      );
+    });
+
+    it("reports when the form's steps fail to load", async () => {
+      vi.spyOn(console, "error").mockImplementation(() => {});
+      vi.mocked(loadFormSteps).mockRejectedValue(new Error("offline"));
+      render(<FormContainer form={testForm} inline />);
+
+      await waitFor(() =>
+        expect(sentEvents()).toEqual([
+          expect.objectContaining({
+            event: "steps_load_failed",
+            error_details: "Error: offline",
+          }),
+        ]),
+      );
+    });
   });
 });

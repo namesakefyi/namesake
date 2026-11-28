@@ -24,6 +24,19 @@ describe("createFormMachine", () => {
       actor.stop();
     });
 
+    it("START gives the attempt an id and keeps it when starting again", () => {
+      const actor = createActor(machine);
+      actor.start();
+      expect(actor.getSnapshot().context.attemptId).toBeNull();
+      actor.send({ type: "START" });
+      const { attemptId } = actor.getSnapshot().context;
+      expect(attemptId).toMatch(/^[0-9a-f]{32}$/);
+      actor.send({ type: "GOTO_TITLE" });
+      actor.send({ type: "START" });
+      expect(actor.getSnapshot().context.attemptId).toBe(attemptId);
+      actor.stop();
+    });
+
     it("GOTO_STEP navigates between steps", () => {
       const actor = createActor(machine);
       actor.start();
@@ -97,34 +110,34 @@ describe("createFormMachine", () => {
     const flow = [makeStep("a")];
     const machine = createFormMachine({ id: "test-submit", steps: flow });
 
-    it("SUBMIT from review transitions to submitting", () => {
+    it("DOWNLOAD from review transitions to downloading", () => {
       const actor = createActor(machine);
       actor.start();
       actor.send({ type: "START" });
       actor.send({ type: "GOTO_REVIEW" });
-      actor.send({ type: "SUBMIT" });
-      expect(actor.getSnapshot().matches("submitting")).toBe(true);
+      actor.send({ type: "DOWNLOAD" });
+      expect(actor.getSnapshot().matches("downloading")).toBe(true);
       actor.stop();
     });
 
-    it("SUBMIT_DONE transitions to complete", () => {
+    it("DOWNLOAD_DONE transitions to complete", () => {
       const actor = createActor(machine);
       actor.start();
       actor.send({ type: "START" });
       actor.send({ type: "GOTO_REVIEW" });
-      actor.send({ type: "SUBMIT" });
-      actor.send({ type: "SUBMIT_DONE" });
+      actor.send({ type: "DOWNLOAD" });
+      actor.send({ type: "DOWNLOAD_DONE" });
       expect(actor.getSnapshot().matches("complete")).toBe(true);
       actor.stop();
     });
 
-    it("SUBMIT_ERROR returns to review", () => {
+    it("DOWNLOAD_ERROR returns to review", () => {
       const actor = createActor(machine);
       actor.start();
       actor.send({ type: "START" });
       actor.send({ type: "GOTO_REVIEW" });
-      actor.send({ type: "SUBMIT" });
-      actor.send({ type: "SUBMIT_ERROR" });
+      actor.send({ type: "DOWNLOAD" });
+      actor.send({ type: "DOWNLOAD_ERROR" });
       expect(actor.getSnapshot().matches("review")).toBe(true);
       actor.stop();
     });
@@ -148,5 +161,31 @@ describe("getPhase", () => {
     expect(getPhase(null)).toBe("title");
     expect(getPhase(undefined)).toBe("title");
     expect(getPhase(42)).toBe("title");
+  });
+});
+
+describe("emitted events", () => {
+  const SILENT_TRANSITIONS = new Set(["review.DOWNLOAD"]);
+
+  it("emits from every transition, unless it's listed as silent", () => {
+    const machine = createFormMachine({
+      id: "coverage",
+      steps: [makeStep("a"), makeStep("b")],
+    });
+    const mismatched: string[] = [];
+
+    for (const [stateKey, stateNode] of Object.entries(machine.root.states)) {
+      for (const [eventType, transitions] of stateNode.transitions) {
+        const name = `${stateKey}.${eventType}`;
+        const emits = transitions.some((transition) =>
+          transition.actions.some(
+            (action) => (action as { type?: unknown }).type === "xstate.emit",
+          ),
+        );
+        if (emits === SILENT_TRANSITIONS.has(name)) mismatched.push(name);
+      }
+    }
+
+    expect(mismatched).toEqual([]);
   });
 });

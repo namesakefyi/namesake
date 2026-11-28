@@ -1,0 +1,16 @@
+CREATE TABLE form_events (
+  id INTEGER PRIMARY KEY,
+  event TEXT NOT NULL,
+  form_id TEXT NOT NULL,
+  attempt_id TEXT,
+  step_id TEXT,
+  to_step_id TEXT,
+  ms_active_on_step INTEGER,
+  error_details TEXT,
+  utc_timestamp DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE INDEX form_events_event_form_id ON form_events (event, form_id);
+CREATE INDEX form_events_attempt_id ON form_events (attempt_id);
+
+ALTER TABLE form_feedback ADD COLUMN attempt_id TEXT;

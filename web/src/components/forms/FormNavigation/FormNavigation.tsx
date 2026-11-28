@@ -11,9 +11,9 @@ export const FormNavigation = memo(function FormNavigation() {
     useFormStep();
 
   const disableBack = ["editing"].includes(phase);
-  const disableNext = ["review", "editing", "submitting"].includes(phase);
+  const disableNext = ["review", "editing", "downloading"].includes(phase);
 
-  const progressBarValue = ["review", "editing", "submitting"].includes(phase)
+  const progressBarValue = ["review", "editing", "downloading"].includes(phase)
     ? totalSteps + 1
     : currentStepIndex;
 

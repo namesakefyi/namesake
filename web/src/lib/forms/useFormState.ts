@@ -15,6 +15,8 @@ import { findNextStepIndex, findPrevStepIndex } from "./stepNavigation";
 type FormActor = ReturnType<typeof createActor<FormMachine>>;
 type FormSnapshot = ReturnType<FormActor["getSnapshot"]>;
 
+export type ConnectFormActor = (actor: FormActor) => () => void;
+
 export interface UseFormStateReturn {
   /** Whether the hook is still loading persisted state from IndexedDB. */
   isLoading: boolean;
@@ -26,6 +28,8 @@ export interface UseFormStateReturn {
   activeStep: Step | null;
   /** The active step ID, or null. */
   activeStepId: string | null;
+  /** The ID analytics uses for this attempt, set once the form is started. */
+  attemptId: string | null;
   /** 1-based index of the current step among visible steps (0 for title/review). */
   currentStepIndex: number;
   /** Total number of visible form steps. */
@@ -86,6 +90,7 @@ function useFormActor(
   savedSnapshot: unknown,
   isLoading: boolean,
   formId: string,
+  connect?: ConnectFormActor,
 ) {
   const actorRef = useRef<FormActor | null>(null);
   const [state, setState] = useState<FormSnapshot | null>(null);
@@ -101,6 +106,7 @@ function useFormActor(
 
     const persist = () => {
       if (typeof indexedDB === "undefined") return;
+      if (actor.getSnapshot().hasTag("unsaved")) return;
       saveFormProgress(formId, actor.getPersistedSnapshot()).catch((error) => {
         console.error(
           `Failed to save form progress for "${formId}" to IndexedDB:`,
@@ -116,14 +122,16 @@ function useFormActor(
 
     actor.start();
     setState(actor.getSnapshot());
+    const disconnect = connect?.(actor);
     persist();
 
     return () => {
       subscription.unsubscribe();
+      disconnect?.();
       actor.stop();
       actorRef.current = null;
     };
-  }, [isLoading, savedSnapshot, machine, formId]);
+  }, [isLoading, savedSnapshot, machine, formId, connect]);
 
   const send: FormActor["send"] = useCallback((event) => {
     actorRef.current?.send(event);
@@ -137,6 +145,7 @@ export function useFormState(
   steps: readonly Step[],
   getFormData: () => Record<string, any>,
   { isLoading, savedSnapshot }: PersistedSnapshot,
+  connect?: ConnectFormActor,
 ): UseFormStateReturn {
   const machine = useMemo(
     () => createFormMachine({ id: formId, steps }),
@@ -148,6 +157,7 @@ export function useFormState(
     restorableSnapshot(savedSnapshot, steps),
     isLoading,
     formId,
+    connect,
   );
 
   const context = state?.context as FormMachineContext | undefined;
@@ -213,6 +223,7 @@ export function useFormState(
     send,
     activeStep,
     activeStepId,
+    attemptId: context?.attemptId ?? null,
     currentStepIndex,
     totalSteps,
     steps,

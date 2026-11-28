@@ -17,7 +17,7 @@ export async function getFormStatus(
     case "filling":
     case "review":
     case "editing":
-    case "submitting":
+    case "downloading":
       return "inProgress";
     case "complete":
       return "complete";
