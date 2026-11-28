@@ -97,6 +97,7 @@ describe("createFormTracker", () => {
         form_id: "ma/court-order",
         attempt_id: attemptId,
         event: "form_started",
+        to_step_id: "first",
       },
       expect.objectContaining({
         event: "step_changed",
@@ -121,7 +122,7 @@ describe("createFormTracker", () => {
     ]);
   });
 
-  it("doesn't count time while the tab is hidden", () => {
+  it("reports switching away and back, without counting the time away", () => {
     const { send } = startForm();
     send({ type: "START" });
     now = 1000;
@@ -131,7 +132,19 @@ describe("createFormTracker", () => {
     now = 61_000;
     send({ type: "GOTO_STEP", stepId: "second" });
 
-    expect(stepChanges()[0]).toMatchObject({ ms_active_on_step: 2000 });
+    expect(sentEvents().slice(1)).toEqual([
+      expect.objectContaining({
+        event: "page_hidden",
+        step_id: "first",
+        ms_active_on_step: 1000,
+      }),
+      expect.objectContaining({ event: "page_restored", step_id: "first" }),
+      expect.objectContaining({
+        event: "step_changed",
+        step_id: "first",
+        ms_active_on_step: 1000,
+      }),
+    ]);
   });
 
   it("reports both ends of each step change, including screens", () => {
@@ -213,44 +226,24 @@ describe("createFormTracker", () => {
     ]);
   });
 
-  it("sends the time so far when the page closes, and only counts it once", () => {
-    const { actor, send } = startForm();
-    send({ type: "START" }, { type: "GOTO_STEP", stepId: "second" });
-    now = 4000;
-    window.dispatchEvent(new Event("pagehide"));
-    now = 5000;
-    send({ type: "GOTO_REVIEW" });
-
-    expect(sentEvents().slice(-2)).toEqual([
-      expect.objectContaining({
-        event: "page_closed",
-        attempt_id: actor.getSnapshot().context.attemptId,
-        step_id: "second",
-        ms_active_on_step: 4000,
-      }),
-      expect.objectContaining({
-        step_id: "second",
-        ms_active_on_step: 1000,
-      }),
-    ]);
-  });
-
-  it("doesn't report closing the page on the title or complete screens, or once disconnected", () => {
+  it("doesn't report the page hiding on the title or complete screens, or once disconnected", () => {
     const { send, disconnect } = startForm();
-    window.dispatchEvent(new Event("pagehide"));
+    setVisibility("hidden");
+    setVisibility("visible");
     send(
       { type: "START" },
       { type: "GOTO_REVIEW" },
       { type: "DOWNLOAD" },
       { type: "DOWNLOAD_DONE" },
     );
-    window.dispatchEvent(new Event("pagehide"));
+    setVisibility("hidden");
+    setVisibility("visible");
     disconnect();
-    window.dispatchEvent(new Event("pagehide"));
+    setVisibility("hidden");
 
-    expect(sentEvents().map((event) => event.event)).not.toContain(
-      "page_closed",
-    );
+    expect(
+      sentEvents().filter((event) => event.event.startsWith("page_")),
+    ).toEqual([]);
   });
 
   it("summarizes the attempt for feedback", () => {

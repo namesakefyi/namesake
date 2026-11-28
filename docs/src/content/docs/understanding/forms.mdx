@@ -91,6 +91,8 @@ Forms can be lengthy, so it's important to save a user's progress as they go. Bo
 
 Transitions in [`createFormMachine`](https://github.com/namesakefyi/namesake/blob/main/web/src/lib/forms/createFormMachine.ts) [emit](https://stately.ai/docs/event-emitter) events such as `stepChanged`. The [tracker](https://github.com/namesakefyi/namesake/blob/main/web/src/lib/analytics/formAnalytics.ts) listens for them, times each step, and sends anonymous events to the `form_events` table in Cloudflare. Events never include answers or anything that points to a person.
 
+The tracker also sends `page_hidden` when the page stops being visible, such as switching tabs or closing it, and `page_restored` when it's visible again.
+
 ### Example flow
 
 Someone fills out the court order form (`ma/court-order`) embedded in the [Massachusetts court order guide](https://namesake.fyi/guides/ma/court-order).
@@ -104,6 +106,7 @@ Someone fills out the court order form (`ma/court-order`) embedded in the [Massa
       "event": "form_started",
       "form_id": "ma/court-order",
       "attempt_id": "3f9c2a7be1d84c06a5b2e8f41d7c9a30",
+      "to_step_id": "new-name",
       "utc_timestamp": "2026-10-01 14:00:00"
     }
     ```
@@ -155,7 +158,7 @@ Someone fills out the court order form (`ma/court-order`) embedded in the [Massa
 
     ```json
     {
-      "event": "page_closed",
+      "event": "page_hidden",
       "form_id": "ma/court-order",
       "attempt_id": "3f9c2a7be1d84c06a5b2e8f41d7c9a30",
       "step_id": "contact-info",

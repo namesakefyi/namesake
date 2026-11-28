@@ -248,6 +248,7 @@ describe("FormContainer", () => {
       expect(sentEvents()).toEqual([
         expect.objectContaining({
           event: "form_started",
+          to_step_id: "plain",
         }),
         expect.objectContaining({
           event: "step_changed",

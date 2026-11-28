@@ -76,7 +76,7 @@ WITH started AS (
 ),
 reached AS (
   SELECT attempt_id, to_step_id AS step_id FROM form_events
-  WHERE event = 'step_changed'
+  WHERE event IN ('form_started', 'step_changed')
   UNION
   SELECT attempt_id, step_id FROM form_events
   WHERE event = 'step_changed'
@@ -113,7 +113,7 @@ WITH per_attempt AS (
   SELECT form_id, step_id, attempt_id,
     SUM(ms_active_on_step) AS ms_active_on_step
   FROM form_events
-  WHERE event IN ('step_changed', 'page_closed') AND attempt_id IS NOT NULL
+  WHERE event IN ('step_changed', 'page_hidden') AND attempt_id IS NOT NULL
   GROUP BY attempt_id, step_id
 ),
 ranked AS (

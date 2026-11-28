@@ -127,11 +127,11 @@ export function createFormTracker({ formId, steps }: CreateFormTrackerOptions) {
     enterStep(stepIdOf(getPhase(value), context));
 
     const subscriptions = [
-      actor.on("formStarted", () => {
+      actor.on("formStarted", ({ toStepId }) => {
         const isNewAttempt = readAttemptId() !== attemptId;
         attemptId = readAttemptId();
-        if (isNewAttempt) send({ event: "form_started" });
-        enterStep(actor.getSnapshot().context.currentStepId);
+        if (isNewAttempt) send({ event: "form_started", to_step_id: toStepId });
+        enterStep(toStepId);
       }),
       actor.on("stepChanged", ({ fromStepId, toStepId }) => {
         attemptId = readAttemptId();
@@ -161,26 +161,32 @@ export function createFormTracker({ formId, steps }: CreateFormTrackerOptions) {
       ),
     ];
 
+    let isHiddenOnStep = false;
     const onVisibilityChange = () => {
-      if (document.visibilityState === "hidden") pause();
-      else resume();
-    };
-    const onPageHide = () => {
-      if (!stepId) return;
-      send({
-        event: "page_closed",
-        step_id: stepId,
-        ms_active_on_step: msOnStep(),
-      });
-      stepStartedAt = elapsed();
+      if (document.visibilityState === "hidden") {
+        if (stepId) {
+          send({
+            event: "page_hidden",
+            step_id: stepId,
+            ms_active_on_step: msOnStep(),
+          });
+          isHiddenOnStep = true;
+        }
+        pause();
+        stepStartedAt = elapsed();
+        return;
+      }
+      if (isHiddenOnStep) {
+        isHiddenOnStep = false;
+        send({ event: "page_restored", step_id: stepId ?? undefined });
+      }
+      resume();
     };
     document.addEventListener("visibilitychange", onVisibilityChange);
-    window.addEventListener("pagehide", onPageHide);
 
     return () => {
       for (const subscription of subscriptions) subscription.unsubscribe();
       document.removeEventListener("visibilitychange", onVisibilityChange);
-      window.removeEventListener("pagehide", onPageHide);
     };
   };
 

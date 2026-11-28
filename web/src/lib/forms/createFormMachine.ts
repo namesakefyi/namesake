@@ -34,7 +34,7 @@ export const SCREEN_STEP_IDS = {
 } as const;
 
 export type FormMachineEmitted =
-  | { type: "formStarted" }
+  | { type: "formStarted"; toStepId: string }
   | { type: "stepChanged"; fromStepId: string | null; toStepId: string | null }
   | { type: "formDownloaded" }
   | { type: "downloadFailed"; details?: string };
@@ -89,7 +89,7 @@ export function createFormMachine({ id, steps }: CreateFormMachineOptions) {
                 attemptId: ({ context }) =>
                   context.attemptId ?? createAttemptId(),
               }),
-              emit({ type: "formStarted" }),
+              emit({ type: "formStarted", toStepId: firstStepId }),
             ],
           },
         },
