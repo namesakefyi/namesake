@@ -8,11 +8,15 @@ import {
 
 vi.mock("#db/database", () => ({
   clearFormProgress: vi.fn().mockResolvedValue(undefined),
-  getAllFields: vi.fn().mockResolvedValue([]),
+  countFields: vi.fn().mockResolvedValue(0),
 }));
 
-vi.mock("../DeleteFormDataModal", () => ({
-  DeleteFormDataModal: () => <div data-testid="delete-modal" />,
+vi.mock("../ClearDataButton", () => ({
+  ClearDataButton: () => <div data-testid="clear-data-button" />,
+}));
+
+vi.mock("../StoredDataSummary", () => ({
+  StoredDataSummary: () => <div data-testid="stored-data-summary" />,
 }));
 
 vi.mock("../FormFeedback/FormFeedback", () => ({
@@ -53,9 +57,23 @@ describe("FormCompleteStep", () => {
       ).toBeInTheDocument();
     });
 
-    it("renders the delete data modal", () => {
+    it("renders the stored data summary without a clear button when empty", async () => {
       render(<FormCompleteStep {...defaultProps} />);
-      expect(screen.getByTestId("delete-modal")).toBeInTheDocument();
+      expect(
+        await screen.findByTestId("stored-data-summary"),
+      ).toBeInTheDocument();
+      expect(screen.queryByTestId("clear-data-button")).not.toBeInTheDocument();
+      expect(screen.getByText(/public computer/i)).toBeInTheDocument();
+    });
+
+    it("renders the clear data button when data exists", async () => {
+      const { countFields } = await import("#db/database");
+      vi.mocked(countFields).mockResolvedValueOnce(1);
+      render(<FormCompleteStep {...defaultProps} />);
+      expect(
+        await screen.findByTestId("clear-data-button"),
+      ).toBeInTheDocument();
+      expect(screen.queryByText(/public computer/i)).not.toBeInTheDocument();
     });
 
     it("renders the form feedback", () => {

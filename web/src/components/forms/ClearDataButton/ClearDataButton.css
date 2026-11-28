@@ -1,0 +1,19 @@
+.clear-data-dialog {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-m);
+}
+
+.clear-data-dialog-description {
+  margin: 0;
+  font-size: var(--step-0);
+  line-height: var(--line-height-body);
+  color: var(--text-color-secondary);
+}
+
+.clear-data-dialog-actions {
+  display: flex;
+  gap: var(--space-s);
+  justify-content: flex-end;
+  margin-top: var(--space-s);
+}

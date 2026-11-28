@@ -1,10 +1,2 @@
-export type {
-  FormReviewListProps,
-  FormReviewTableProps,
-  ReviewField,
-} from "./FormReviewTable";
-export {
-  FormReviewList,
-  FormReviewTable,
-  toReviewField,
-} from "./FormReviewTable";
+export type { FormReviewTableProps } from "./FormReviewTable";
+export { FormReviewTable } from "./FormReviewTable";

@@ -10,7 +10,7 @@ vi.mock("#db/database", () => ({
   getFormProgress: vi.fn().mockResolvedValue(undefined),
   saveFormProgress: vi.fn().mockResolvedValue(undefined),
   clearFormProgress: vi.fn().mockResolvedValue(undefined),
-  getAllFields: vi.fn().mockResolvedValue([]),
+  countFields: vi.fn().mockResolvedValue(0),
   getFieldsByNames: vi.fn().mockResolvedValue([]),
   saveField: vi.fn().mockResolvedValue(undefined),
   deleteField: vi.fn().mockResolvedValue(undefined),

@@ -44,6 +44,11 @@ export async function getAllFields(): Promise<FormFieldRecord[]> {
   return db.getAll(FORM_DATA_STORE);
 }
 
+export async function countFields(): Promise<number> {
+  const db = await getDB();
+  return db.count(FORM_DATA_STORE);
+}
+
 export async function saveFormProgress(
   formId: string,
   machineState: unknown,

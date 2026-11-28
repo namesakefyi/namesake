@@ -4,6 +4,7 @@ import { IDBFactory } from "fake-indexeddb";
 import {
   clearAllFields,
   clearFormProgress,
+  countFields,
   deleteField,
   getAllFields,
   getField,
@@ -160,6 +161,19 @@ describe("IndexedDB Database Operations", () => {
 
     it("should not throw error when clearing empty database", async () => {
       await expect(clearAllFields()).resolves.not.toThrow();
+    });
+  });
+
+  describe("countFields", () => {
+    it("should return 0 when no fields exist", async () => {
+      expect(await countFields()).toBe(0);
+    });
+
+    it("should return the number of saved fields", async () => {
+      await saveField("firstName", "Alice");
+      await saveField("lastName", "Smith");
+
+      expect(await countFields()).toBe(2);
     });
   });
 
