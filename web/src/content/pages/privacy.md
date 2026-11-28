@@ -17,7 +17,7 @@ This policy applies to our handling of information about site visitors and peopl
 
 Namesake is built differently from most apps: **your personal information never leaves your device.** We do not store your name change documents, form data, or any other application data in a central database. Everything you enter into the Namesake app lives on your device and stays there.
 
-This means we cannot access, read, recover, or transmit your application data. If you lose access to your device or clear your app data, that information cannot be recovered.
+This means we cannot access, read, recover, or transmit your application data. If you lose access to your device or [clear your app data](/data), that information cannot be recovered.
 
 ## What we collect and why
 

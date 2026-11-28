@@ -132,4 +132,20 @@ describe("DeleteFormDataModal", () => {
 
     expect(clearAllFields).toHaveBeenCalled();
   });
+
+  it("calls onDelete after clearing", async () => {
+    const user = userEvent.setup();
+    const onDelete = vi.fn();
+
+    render(<DeleteFormDataModal onDelete={onDelete} />);
+
+    await user.click(
+      await screen.findByRole("button", { name: /clear data/i }),
+    );
+    await user.click(screen.getByRole("button", { name: /clear all data/i }));
+
+    await waitFor(() => {
+      expect(onDelete).toHaveBeenCalled();
+    });
+  });
 });

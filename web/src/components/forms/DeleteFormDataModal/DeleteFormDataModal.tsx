@@ -1,5 +1,5 @@
 import { RiDeleteBin2Line } from "@remixicon/react";
-import { useEffect, useState } from "react";
+import { type ReactNode, useEffect, useState } from "react";
 import { clearAllFields, getAllFields } from "#db/database";
 import { pluralize } from "#lib/utils/pluralize";
 import { Button } from "../../common/Button";
@@ -10,7 +10,15 @@ import "./DeleteFormDataModal.css";
 import { UAParser } from "ua-parser-js";
 import { Banner } from "../../common/Banner";
 
-export function DeleteFormDataModal() {
+export interface DeleteFormDataModalProps {
+  onDelete?: () => void;
+  emptyMessage?: ReactNode;
+}
+
+export function DeleteFormDataModal({
+  onDelete,
+  emptyMessage = "If you are using a public computer, remember to clean up any downloaded files when you are done!",
+}: DeleteFormDataModalProps) {
   const [isDeleting, setIsDeleting] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -38,6 +46,7 @@ export function DeleteFormDataModal() {
       await clearAllFields();
       setIsOpen(false);
       setResponseCount(0);
+      onDelete?.();
     } catch (error) {
       setErrorMessage(`Failed to delete form data. Error: ${error}`);
     } finally {
@@ -63,9 +72,8 @@ export function DeleteFormDataModal() {
         </p>
       ) : (
         <p>
-          There are <strong>no form responses</strong> stored on this browser.
-          If you are using a public computer, remember to clean up any
-          downloaded files when you are done!
+          There are <strong>no form responses</strong> stored on this browser.{" "}
+          {emptyMessage}
         </p>
       )}
       {hasData && (

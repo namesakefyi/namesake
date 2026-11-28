@@ -1,0 +1,22 @@
+.my-data-section {
+  flex-direction: column;
+  gap: var(--space-s);
+}
+
+.my-data-heading {
+  margin: 0;
+  font-size: var(--step-1);
+}
+
+.my-data-section:first-of-type {
+  border-top: none;
+}
+
+.my-data-section:last-child {
+  border-bottom: none;
+}
+
+.my-data > .delete-form-data-container:last-child {
+  padding-block-end: 0;
+  border-block-end: none;
+}
