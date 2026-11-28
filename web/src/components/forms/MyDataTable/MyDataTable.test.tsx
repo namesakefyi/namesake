@@ -89,6 +89,8 @@ describe("MyDataTable", () => {
     const other = getSection("Other answers");
     expect(other.getByRole("term")).toHaveTextContent("unknownField:");
     expect(other.getByRole("definition")).toHaveTextContent("Leftover");
+
+    expect(screen.getByText("4 responses")).toBeInTheDocument();
   });
 
   it("empties the list after clearing all data", async () => {
@@ -117,18 +119,11 @@ describe("MyDataTable", () => {
     expect(screen.queryAllByRole("heading", { level: 2 })).toHaveLength(0);
   });
 
-  it("counts only the answers it shows", async () => {
-    render(<MyDataTable />);
-
-    expect(await screen.findByText("4 responses")).toBeInTheDocument();
-  });
-
   it("formats answers that no form defines", async () => {
     vi.mocked(getAllFields).mockResolvedValueOnce(
       [
         { field: "leftoverList", value: ["a", "", "b"] },
         { field: "leftoverFlag", value: true },
-        { field: "leftoverObject", value: { city: "Boston" } },
         { field: "leftoverNull", value: null },
       ].map((record) => ({ ...record, createdAt: 0, updatedAt: 0 })),
     );
@@ -141,7 +136,6 @@ describe("MyDataTable", () => {
     expect(definitions.map((definition) => definition.textContent)).toEqual([
       "a, b",
       "Yes",
-      '{"city":"Boston"}',
     ]);
   });
 

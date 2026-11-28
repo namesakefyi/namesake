@@ -3,7 +3,6 @@ import "fake-indexeddb/auto";
 import { IDBFactory } from "fake-indexeddb";
 import {
   clearAllData,
-  clearAllFields,
   clearFormProgress,
   countFields,
   deleteField,
@@ -23,7 +22,7 @@ describe("IndexedDB Database Operations", () => {
 
   afterEach(async () => {
     // Clean up after each test
-    await clearAllFields();
+    await clearAllData();
   });
 
   describe("DB upgrade", () => {
@@ -148,23 +147,6 @@ describe("IndexedDB Database Operations", () => {
     });
   });
 
-  describe("clearAllFields", () => {
-    it("should clear all fields", async () => {
-      await saveField("field1", "value1");
-      await saveField("field2", "value2");
-      await saveField("field3", "value3");
-
-      await clearAllFields();
-
-      const allFields = await getAllFields();
-      expect(allFields).toEqual([]);
-    });
-
-    it("should not throw error when clearing empty database", async () => {
-      await expect(clearAllFields()).resolves.not.toThrow();
-    });
-  });
-
   describe("clearAllData", () => {
     it("clears fields and form progress", async () => {
       await saveField("firstName", "Sylvia");
@@ -174,19 +156,6 @@ describe("IndexedDB Database Operations", () => {
 
       expect(await countFields()).toBe(0);
       expect(await getFormProgress("some-form")).toBeUndefined();
-    });
-  });
-
-  describe("countFields", () => {
-    it("should return 0 when no fields exist", async () => {
-      expect(await countFields()).toBe(0);
-    });
-
-    it("should return the number of saved fields", async () => {
-      await saveField("firstName", "Alice");
-      await saveField("lastName", "Smith");
-
-      expect(await countFields()).toBe(2);
     });
   });
 

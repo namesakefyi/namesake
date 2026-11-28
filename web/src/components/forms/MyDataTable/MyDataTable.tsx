@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import type { FieldType } from "#constants/fields";
 import { getAllFields } from "#db/database";
 import { getFormFields, type StepField } from "#lib/forms/getStepFields";
 import {
@@ -10,9 +9,7 @@ import {
 import type { FormData } from "#lib/forms/questions";
 import { type ReviewField, toReviewField } from "#lib/forms/toReviewField";
 import { formatFieldValue } from "#lib/utils/formatFieldValue";
-import { Banner } from "../../common/Banner";
 import { Heading } from "../../common/Content";
-import { ClearDataButton } from "../ClearDataButton";
 import { FormReviewList } from "../FormReviewTable";
 import { StoredDataSummary } from "../StoredDataSummary";
 import "./MyDataTable.css";
@@ -43,18 +40,15 @@ const loadForm = async (formId: string) => {
   };
 };
 
-const inferType = (value: unknown): FieldType => {
-  if (Array.isArray(value)) return "list";
-  if (typeof value === "boolean") return "bool";
-  return "text";
-};
-
-const formatUnknownValue = (value: unknown) => {
-  if (typeof value === "object" && value !== null && !Array.isArray(value)) {
-    return JSON.stringify(value);
-  }
-  return formatFieldValue(inferType(value), value);
-};
+const formatUnknownValue = (value: unknown) =>
+  formatFieldValue(
+    Array.isArray(value)
+      ? "list"
+      : typeof value === "boolean"
+        ? "bool"
+        : "text",
+    value,
+  );
 
 const loadForms = async () => {
   const results = await Promise.allSettled(formIds.map(loadForm));
@@ -87,17 +81,9 @@ async function loadStoredData(): Promise<StoredData> {
     formGroups.push(formGroup);
     for (const field of form.fields) {
       if (!Object.hasOwn(formData, field.id)) continue;
-      const entry = usage.get(field.id);
-      if (entry) {
-        entry.field = {
-          ...entry.field,
-          options: entry.field.options ?? field.options,
-          currency: entry.field.currency ?? field.currency,
-        };
-        entry.groups.add(formGroup);
-      } else {
-        usage.set(field.id, { field, groups: new Set([formGroup]) });
-      }
+      const entry = usage.get(field.id) ?? { field, groups: new Set() };
+      entry.groups.add(formGroup);
+      usage.set(field.id, entry);
     }
   }
 
@@ -143,44 +129,26 @@ export function MyDataTable() {
       });
   }, []);
 
-  if (hasError) {
-    return (
-      <div className="my-data">
-        <div className="my-data-summary">
-          <Banner variant="error">
-            We couldn’t read the data stored on this browser. You can still
-            clear it.
-          </Banner>
-          <ClearDataButton
-            onClear={() => {
-              setHasError(false);
-              setData(emptyData);
-            }}
-          />
-        </div>
-      </div>
-    );
-  }
-
-  if (data === null) return <p>Loading...</p>;
+  const handleClear = () => {
+    setHasError(false);
+    setData(emptyData);
+  };
 
   return (
     <div className="my-data">
       <div className="my-data-summary">
-        <StoredDataSummary count={data.count} />
-        {data.count > 0 ? (
-          <ClearDataButton
-            count={data.count}
-            onClear={() => setData(emptyData)}
-          />
-        ) : (
+        <StoredDataSummary
+          count={data?.count ?? null}
+          hasError={hasError}
+          onClear={handleClear}
+        >
           <p>
             As you fill out forms, data will appear on this page. Data is stored
             locally and is never sent to Namesake.
           </p>
-        )}
+        </StoredDataSummary>
       </div>
-      {data.groups.map((group) => (
+      {data?.groups.map((group) => (
         <section key={group.id} className="my-data-section">
           <Heading level={2} className="my-data-heading">
             {group.href ? <a href={group.href}>{group.title}</a> : group.title}

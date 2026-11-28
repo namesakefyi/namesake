@@ -1,10 +1,8 @@
 import { RiDownloadLine, RiRestartLine } from "@remixicon/react";
 import { useEffect, useState } from "react";
 import { clearFormProgress, countFields } from "#db/database";
-import { Banner } from "../../common/Banner";
 import { Button } from "../../common/Button";
 import { Heading } from "../../common/Content/Content";
-import { ClearDataButton } from "../ClearDataButton";
 import { FormFeedback } from "../FormFeedback/FormFeedback";
 import { StoredDataSummary } from "../StoredDataSummary";
 import "./FormCompleteStep.css";
@@ -40,34 +38,6 @@ export function FormCompleteStep({
   const handleClear = () => {
     setHasCountError(false);
     setResponseCount(0);
-  };
-
-  const renderStoredData = () => {
-    if (hasCountError) {
-      return (
-        <>
-          <Banner variant="error">
-            We couldn’t check the data stored on this browser. You can still
-            clear it.
-          </Banner>
-          <ClearDataButton onClear={handleClear} />
-        </>
-      );
-    }
-    if (responseCount === null) return <p>Loading...</p>;
-    return (
-      <>
-        <StoredDataSummary count={responseCount} />
-        {responseCount > 0 ? (
-          <ClearDataButton count={responseCount} onClear={handleClear} />
-        ) : (
-          <p>
-            If you are using a public computer, remember to clean up any
-            downloaded files when you are done!
-          </p>
-        )}
-      </>
-    );
   };
 
   useEffect(() => {
@@ -109,7 +79,18 @@ export function FormCompleteStep({
       </header>
       <div className="form-complete-step-content">
         <FormFeedback formId={formId} />
-        <div className="form-complete-step-data">{renderStoredData()}</div>
+        <div className="form-complete-step-data">
+          <StoredDataSummary
+            count={responseCount}
+            hasError={hasCountError}
+            onClear={handleClear}
+          >
+            <p>
+              If you are using a public computer, remember to clean up any
+              downloaded files when you are done!
+            </p>
+          </StoredDataSummary>
+        </div>
         <div className="form-complete-actions">
           <form onSubmit={handleSubmit}>
             <Button

@@ -34,11 +34,6 @@ export async function deleteField(field: string): Promise<void> {
   await db.delete(FORM_DATA_STORE, field);
 }
 
-export async function clearAllFields(): Promise<void> {
-  const db = await getDB();
-  await db.clear(FORM_DATA_STORE);
-}
-
 export async function clearAllData(): Promise<void> {
   const db = await getDB();
   const transaction = db.transaction(

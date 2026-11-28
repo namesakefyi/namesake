@@ -11,16 +11,10 @@ vi.mock("#db/database", () => ({
   countFields: vi.fn().mockResolvedValue(0),
 }));
 
-vi.mock("../ClearDataButton", () => ({
-  ClearDataButton: ({ onClear }: { onClear: () => void }) => (
-    <button type="button" data-testid="clear-data-button" onClick={onClear}>
-      Clear data
-    </button>
-  ),
-}));
-
 vi.mock("../StoredDataSummary", () => ({
-  StoredDataSummary: () => <div data-testid="stored-data-summary" />,
+  StoredDataSummary: ({ count }: { count: number | null }) => (
+    <div data-testid="stored-data-summary">{count}</div>
+  ),
 }));
 
 vi.mock("../FormFeedback/FormFeedback", () => ({
@@ -61,59 +55,13 @@ describe("FormCompleteStep", () => {
       ).toBeInTheDocument();
     });
 
-    it("renders the stored data summary without a clear button when empty", async () => {
+    it("renders the stored data summary with the response count", async () => {
+      const { countFields } = await import("#db/database");
+      vi.mocked(countFields).mockResolvedValueOnce(3);
       render(<FormCompleteStep {...defaultProps} />);
       expect(
         await screen.findByTestId("stored-data-summary"),
-      ).toBeInTheDocument();
-      expect(screen.queryByTestId("clear-data-button")).not.toBeInTheDocument();
-      expect(screen.getByText(/public computer/i)).toBeInTheDocument();
-    });
-
-    it("renders the clear data button when data exists", async () => {
-      const { countFields } = await import("#db/database");
-      vi.mocked(countFields).mockResolvedValueOnce(1);
-      render(<FormCompleteStep {...defaultProps} />);
-      expect(
-        await screen.findByTestId("clear-data-button"),
-      ).toBeInTheDocument();
-      expect(screen.queryByText(/public computer/i)).not.toBeInTheDocument();
-    });
-
-    it("shows the empty state after data is cleared", async () => {
-      const user = userEvent.setup();
-      const { countFields } = await import("#db/database");
-      vi.mocked(countFields).mockResolvedValueOnce(1);
-      render(<FormCompleteStep {...defaultProps} />);
-
-      await user.click(await screen.findByTestId("clear-data-button"));
-
-      expect(screen.queryByTestId("clear-data-button")).not.toBeInTheDocument();
-      expect(screen.getByText(/public computer/i)).toBeInTheDocument();
-    });
-
-    it("shows a loading message while the response count loads", () => {
-      render(<FormCompleteStep {...defaultProps} />);
-      expect(screen.getByText(/loading/i)).toBeInTheDocument();
-    });
-
-    it("shows an error and the clear button when the response count fails to load", async () => {
-      const consoleError = vi
-        .spyOn(console, "error")
-        .mockImplementation(() => {});
-      const { countFields } = await import("#db/database");
-      vi.mocked(countFields).mockRejectedValueOnce(new Error("IDB failed"));
-      render(<FormCompleteStep {...defaultProps} />);
-
-      expect(
-        await screen.findByText(/couldn’t check the data/i),
-      ).toBeInTheDocument();
-      expect(screen.getByTestId("clear-data-button")).toBeInTheDocument();
-      expect(
-        screen.queryByTestId("stored-data-summary"),
-      ).not.toBeInTheDocument();
-      expect(consoleError).toHaveBeenCalled();
-      consoleError.mockRestore();
+      ).toHaveTextContent("3");
     });
 
     it("renders the form feedback", () => {
