@@ -28,6 +28,8 @@ export interface UseFormStateReturn {
   activeStep: Step | null;
   /** The active step ID, or null. */
   activeStepId: string | null;
+  /** The ID analytics uses for this attempt, set once the form is started. */
+  attemptId: string | null;
   /** 1-based index of the current step among visible steps (0 for title/review). */
   currentStepIndex: number;
   /** Total number of visible form steps. */
@@ -221,6 +223,7 @@ export function useFormState(
     send,
     activeStep,
     activeStepId,
+    attemptId: context?.attemptId ?? null,
     currentStepIndex,
     totalSteps,
     steps,

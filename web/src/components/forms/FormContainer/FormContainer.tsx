@@ -131,10 +131,7 @@ function LoadedFormContainer({
   const { id: formId, title, description, costs } = formProp;
   const form = useFormData(steps);
   const { getValues } = form;
-  const tracker = useMemo(
-    () => createFormTracker({ formId, steps }),
-    [formId, steps],
-  );
+  const tracker = useMemo(() => createFormTracker(formId), [formId]);
   const onSubmit = useCallback(
     () => downloadFormPacket(formId, { steps, data: getValues() }),
     [formId, steps, getValues],
@@ -144,6 +141,7 @@ function LoadedFormContainer({
     phase,
     send,
     activeStep,
+    attemptId,
     currentStepIndex,
     totalSteps,
     goNext,
@@ -287,7 +285,7 @@ function LoadedFormContainer({
       case "complete":
         return (
           <FormCompleteStep
-            getAttemptSummary={tracker.getSummary}
+            attemptId={attemptId}
             title={title}
             formId={formId}
             onRedownload={onRedownload}
@@ -310,7 +308,7 @@ function LoadedFormContainer({
     onStart,
     onRedownload,
     inline,
-    tracker,
+    attemptId,
   ]);
 
   const showNavigation = !["title", "complete"].includes(phase);

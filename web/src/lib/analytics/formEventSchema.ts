@@ -1,13 +1,11 @@
 import { z } from "astro/zod";
+import { STEP_ID_MAX_LENGTH, STEP_ID_PATTERN } from "#constants/forms";
 import { isFormId } from "#lib/forms/loadForm";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 export const ERROR_DETAILS_MAX_LENGTH = 500;
 const durationMs = z.number().int().nonnegative().max(DAY_MS);
-const stepId = z
-  .string()
-  .max(100)
-  .regex(/^[a-z0-9-]+$/i);
+const stepId = z.string().max(STEP_ID_MAX_LENGTH).regex(STEP_ID_PATTERN);
 
 export const FormEventSchema = z.object({
   event: z.enum([
@@ -34,12 +32,3 @@ export const FormEventSchema = z.object({
 });
 
 export type FormEvent = z.infer<typeof FormEventSchema>;
-
-export const FormAttemptSummarySchema = z.object({
-  active_ms: durationMs,
-  slowest_step_id: stepId.optional(),
-  slowest_step_ms: durationMs.optional(),
-  back_count: z.number().int().nonnegative().max(10_000),
-});
-
-export type FormAttemptSummary = z.infer<typeof FormAttemptSummarySchema>;

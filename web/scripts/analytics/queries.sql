@@ -158,3 +158,15 @@ WHERE error_details IS NOT NULL
 GROUP BY form_id, event, step_id, error_details
 ORDER BY times DESC
 LIMIT 50;
+
+-- 5. Feedback with the path its attempt took through the form
+SELECT feedback.submitted_at, feedback.form_id, feedback.sentiment,
+  feedback.comment,
+  (SELECT GROUP_CONCAT(step_id || ' → ' || to_step_id, ', ')
+    FROM (SELECT step_id, to_step_id FROM form_events
+      WHERE attempt_id = feedback.attempt_id AND event = 'step_changed'
+      ORDER BY id)) AS path
+FROM form_feedback AS feedback
+WHERE feedback.attempt_id IS NOT NULL
+ORDER BY feedback.submitted_at DESC
+LIMIT 50;

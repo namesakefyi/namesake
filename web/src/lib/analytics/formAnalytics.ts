@@ -1,5 +1,4 @@
 import type { Actor } from "xstate";
-import type { Step } from "#constants/forms";
 import {
   type FormMachine,
   type FormMachineContext,
@@ -7,11 +6,7 @@ import {
   getPhase,
   SCREEN_STEP_IDS,
 } from "#lib/forms/createFormMachine";
-import {
-  ERROR_DETAILS_MAX_LENGTH,
-  type FormAttemptSummary,
-  type FormEvent,
-} from "./formEventSchema";
+import { ERROR_DETAILS_MAX_LENGTH, type FormEvent } from "./formEventSchema";
 
 type ErrorEvent = Extract<
   FormEvent["event"],
@@ -53,19 +48,12 @@ function stepIdOf(phase: FormPhase, context: FormMachineContext) {
   return null;
 }
 
-interface CreateFormTrackerOptions {
-  formId: string;
-  steps: readonly Step[];
-}
-
-export function createFormTracker({ formId, steps }: CreateFormTrackerOptions) {
+export function createFormTracker(formId: string) {
   let attemptId: string | null = null;
   let stepId: string | null = null;
   let stepStartedAt = 0;
   let activeMs = 0;
   let runningSince: number | null = null;
-  let backCount = 0;
-  let slowestStep: { id: string; ms: number } | null = null;
 
   const send = (event: Omit<FormEvent, "form_id">) =>
     sendEvent({
@@ -73,13 +61,6 @@ export function createFormTracker({ formId, steps }: CreateFormTrackerOptions) {
       attempt_id: attemptId ?? undefined,
       ...event,
     });
-
-  const positionOf = (id: string) => {
-    if (id === SCREEN_STEP_IDS.title) return 0;
-    if (id === SCREEN_STEP_IDS.review) return steps.length + 1;
-    if (id === SCREEN_STEP_IDS.complete) return steps.length + 2;
-    return steps.findIndex((step) => step.id === id) + 1;
-  };
 
   const elapsed = () =>
     activeMs + (runningSince === null ? 0 : performance.now() - runningSince);
@@ -113,13 +94,6 @@ export function createFormTracker({ formId, steps }: CreateFormTrackerOptions) {
     });
   };
 
-  const getSummary = (): FormAttemptSummary => ({
-    active_ms: Math.round(elapsed()),
-    slowest_step_id: slowestStep?.id,
-    slowest_step_ms: slowestStep?.ms,
-    back_count: backCount,
-  });
-
   const connect = (actor: Actor<FormMachine>) => {
     const readAttemptId = () => actor.getSnapshot().context.attemptId ?? null;
     const { value, context } = actor.getSnapshot();
@@ -136,21 +110,11 @@ export function createFormTracker({ formId, steps }: CreateFormTrackerOptions) {
       actor.on("stepChanged", ({ fromStepId, toStepId }) => {
         attemptId = readAttemptId();
         if (fromStepId) {
-          const ms = msOnStep();
-          if (
-            fromStepId !== SCREEN_STEP_IDS.review &&
-            (!slowestStep || ms > slowestStep.ms)
-          ) {
-            slowestStep = { id: fromStepId, ms };
-          }
-          if (toStepId && positionOf(toStepId) < positionOf(fromStepId)) {
-            backCount++;
-          }
           send({
             event: "step_changed",
             step_id: fromStepId,
             to_step_id: toStepId ?? undefined,
-            ms_active_on_step: ms,
+            ms_active_on_step: msOnStep(),
           });
         }
         enterStep(toStepId);
@@ -190,5 +154,5 @@ export function createFormTracker({ formId, steps }: CreateFormTrackerOptions) {
     };
   };
 
-  return { connect, trackError, getSummary };
+  return { connect, trackError };
 }

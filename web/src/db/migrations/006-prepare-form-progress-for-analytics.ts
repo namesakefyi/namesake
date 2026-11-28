@@ -17,24 +17,26 @@ export const migration: Migration = async (_db, tx) => {
 
   const records = await store.getAll();
   await Promise.all(
-    records.map(({ machineState, ...record }) => {
-      const state = machineState as SavedMachineState | undefined;
-      const context = state?.context;
-      return store.put({
-        ...record,
-        machineState: {
-          ...state,
-          value: INTERRUPTED_PHASES.has(state?.value as string)
-            ? "review"
-            : state?.value,
-          context: context && {
-            ...context,
-            attemptId:
-              context.attemptId ??
-              (context.currentStepId ? createAttemptId() : null),
+    records
+      .filter((record) => record.machineState)
+      .map(({ machineState, ...record }) => {
+        const state = machineState as SavedMachineState;
+        const context = state.context;
+        return store.put({
+          ...record,
+          machineState: {
+            ...state,
+            value: INTERRUPTED_PHASES.has(state.value as string)
+              ? "review"
+              : state.value,
+            context: context && {
+              ...context,
+              attemptId:
+                context.attemptId ??
+                (context.currentStepId ? createAttemptId() : null),
+            },
           },
-        },
-      });
-    }),
+        });
+      }),
   );
 };

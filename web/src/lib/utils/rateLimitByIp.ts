@@ -1,35 +1,18 @@
-interface RateLimitOptions {
-  db: D1Database;
-  ip: string;
-  /** D1 table name to query. Must have `ip TEXT` and `submitted_at DATETIME` columns. */
-  table: string;
-  /** SQLite datetime modifier for the lookback window. Defaults to `-1 hour`. */
-  windowInterval?: string;
-  /** Maximum number of submissions allowed within the window. Defaults to 5. */
-  limit?: number;
-}
-
 /**
- * Given an IP and D1 table, return whether the submission rate limit has
- * been exceeded for that IP within the time window.
+ * Given a Cloudflare rate limiter and a request, return whether the
+ * request's IP address has gone over the limit. Cloudflare counts requests
+ * per IP in memory, so the address is never stored.
  *
  * @example
- * await isRateLimited({ db, ip: "203.0.113.1", table: "form_submissions" })
- * // true
+ * await isRateLimited(env.FEEDBACK_RATE_LIMITER, request)
+ * // false
  */
-export async function isRateLimited({
-  db,
-  ip,
-  table,
-  windowInterval = "-1 hour",
-  limit = 5,
-}: RateLimitOptions): Promise<boolean> {
-  const result = await db
-    .prepare(
-      `SELECT COUNT(*) as count FROM ${table} WHERE ip = ? AND submitted_at > datetime('now', ?)`,
-    )
-    .bind(ip, windowInterval)
-    .first<{ count: number }>();
-
-  return result !== null && result.count >= limit;
+export async function isRateLimited(
+  limiter: RateLimit,
+  request: Request,
+): Promise<boolean> {
+  const ip = request.headers.get("CF-Connecting-IP");
+  if (!ip) return false;
+  const { success } = await limiter.limit({ key: ip });
+  return !success;
 }

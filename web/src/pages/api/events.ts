@@ -3,11 +3,15 @@ export const prerender = false;
 import { env, waitUntil } from "cloudflare:workers";
 import type { APIRoute } from "astro";
 import { FormEventSchema } from "#lib/analytics/formEventSchema";
+import { isRateLimited } from "#lib/utils/rateLimitByIp";
 import { isAllowedOrigin } from "#lib/utils/requestOrigin";
 
 export const POST: APIRoute = async ({ request }) => {
   if (!isAllowedOrigin(request)) {
     return new Response(null, { status: 403 });
+  }
+  if (await isRateLimited(env.EVENTS_RATE_LIMITER, request)) {
+    return new Response(null, { status: 429 });
   }
 
   let body: unknown;

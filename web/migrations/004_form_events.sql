@@ -13,7 +13,5 @@ CREATE TABLE form_events (
 CREATE INDEX form_events_event_form_id ON form_events (event, form_id);
 CREATE INDEX form_events_attempt_id ON form_events (attempt_id);
 
-ALTER TABLE form_feedback ADD COLUMN active_ms INTEGER;
-ALTER TABLE form_feedback ADD COLUMN slowest_step_id TEXT;
-ALTER TABLE form_feedback ADD COLUMN slowest_step_ms INTEGER;
-ALTER TABLE form_feedback ADD COLUMN back_count INTEGER;
+ALTER TABLE form_feedback ADD COLUMN attempt_id TEXT;
+ALTER TABLE form_feedback DROP COLUMN ip;

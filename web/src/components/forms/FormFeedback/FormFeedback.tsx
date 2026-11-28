@@ -20,7 +20,6 @@ import { Radio, RadioGroup } from "../../common/RadioGroup";
 import { TextArea } from "../../common/TextArea";
 import "./FormFeedback.css";
 import { siteInfo } from "#constants/site-info";
-import type { FormAttemptSummary } from "#lib/analytics/formEventSchema";
 import { Banner } from "../../common/Banner";
 import { Heading } from "../../common/Content";
 import { Dialog } from "../../common/Dialog";
@@ -28,7 +27,7 @@ import { Modal } from "../../common/Modal";
 
 interface FormFeedbackProps {
   formId: string;
-  getAttemptSummary?: () => FormAttemptSummary;
+  attemptId?: string | null;
 }
 
 const ERROR_MESSAGES: Record<number, string> = {
@@ -48,7 +47,7 @@ function isSubmitError(state: SubmitState): state is SubmitError {
   return typeof state === "object";
 }
 
-export function FormFeedback({ formId, getAttemptSummary }: FormFeedbackProps) {
+export function FormFeedback({ formId, attemptId }: FormFeedbackProps) {
   const wrapperRef = useRef<HTMLDivElement>(null);
   // Submission paused while asking for consent to share it publicly
   const [pendingFormData, setPendingFormData] = useState<FormData | null>(null);
@@ -72,7 +71,7 @@ export function FormFeedback({ formId, getAttemptSummary }: FormFeedbackProps) {
           sentiment,
           comment: comment.trim() || undefined,
           share_consent: shareConsent,
-          attempt: getAttemptSummary?.(),
+          attempt_id: attemptId ?? undefined,
         }),
       });
 

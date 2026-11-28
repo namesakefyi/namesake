@@ -63,6 +63,11 @@ it("gives started progress an attempt id and leaves the rest alone", async () =>
   expect(withId.machineState.context.attemptId).toBe(ATTEMPT_ID);
 });
 
+it("leaves records without a saved state unchanged", async () => {
+  const record = { formId: "ma/court-order", updatedAt: 1000 };
+  expect(await migrate([record])).toEqual([record]);
+});
+
 it("does nothing when there's no saved progress", async () => {
   expect(await migrate([])).toEqual([]);
 });

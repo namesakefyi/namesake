@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { FormAttemptSummarySchema, FormEventSchema } from "../formEventSchema";
+import { FormEventSchema } from "../formEventSchema";
 
 const base = { form_id: "ma/court-order" };
 
@@ -39,14 +39,5 @@ describe("FormEventSchema", () => {
     expect(
       FormEventSchema.parse({ ...base, event: "form_started", name: "Ky" }),
     ).not.toHaveProperty("name");
-  });
-});
-
-describe("FormAttemptSummarySchema", () => {
-  it("rejects negative durations", () => {
-    expect(
-      FormAttemptSummarySchema.safeParse({ active_ms: -1, back_count: 0 })
-        .success,
-    ).toBe(false);
   });
 });

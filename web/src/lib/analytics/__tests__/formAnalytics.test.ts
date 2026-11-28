@@ -52,7 +52,7 @@ function startForm({
   formId?: string;
   snapshot?: ReturnType<Actor<FormMachine>["getPersistedSnapshot"]>;
 } = {}) {
-  const tracker = createFormTracker({ formId, steps });
+  const tracker = createFormTracker(formId);
   const machine = createFormMachine({ id: formId, steps });
   const actor = createActor(machine, snapshot ? { snapshot } : {});
   actor.start();
@@ -244,22 +244,6 @@ describe("createFormTracker", () => {
     expect(
       sentEvents().filter((event) => event.event.startsWith("page_")),
     ).toEqual([]);
-  });
-
-  it("summarizes the attempt for feedback", () => {
-    const { tracker, send } = startForm();
-    send({ type: "START" });
-    now = 2000;
-    send({ type: "GOTO_STEP", stepId: "second" });
-    now = 9000;
-    send({ type: "GOTO_STEP", stepId: "first" });
-
-    expect(tracker.getSummary()).toEqual({
-      active_ms: 9000,
-      slowest_step_id: "second",
-      slowest_step_ms: 7000,
-      back_count: 1,
-    });
   });
 });
 

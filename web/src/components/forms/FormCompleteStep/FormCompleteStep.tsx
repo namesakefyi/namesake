@@ -1,7 +1,6 @@
 import { RiDownloadLine, RiRestartLine } from "@remixicon/react";
 import { useEffect, useState } from "react";
 import { clearFormProgress } from "#db/database";
-import type { FormAttemptSummary } from "#lib/analytics/formEventSchema";
 import { Button } from "../../common/Button";
 import { Heading } from "../../common/Content/Content";
 import { DeleteFormDataModal } from "../DeleteFormDataModal";
@@ -12,7 +11,7 @@ export interface FormCompleteStepProps {
   formId: string;
   title: string;
   onRedownload: () => Promise<void>;
-  getAttemptSummary?: () => FormAttemptSummary;
+  attemptId?: string | null;
   inline?: boolean;
   headingLevel?: 1 | 2 | 3;
 }
@@ -21,7 +20,7 @@ export function FormCompleteStep({
   formId,
   title,
   onRedownload,
-  getAttemptSummary,
+  attemptId,
   inline = false,
   headingLevel = 1,
 }: FormCompleteStepProps) {
@@ -65,7 +64,7 @@ export function FormCompleteStep({
         </p>
       </header>
       <div className="form-complete-step-content">
-        <FormFeedback formId={formId} getAttemptSummary={getAttemptSummary} />
+        <FormFeedback formId={formId} attemptId={attemptId} />
         <DeleteFormDataModal />
         <div className="form-complete-actions">
           <form onSubmit={handleSubmit}>

@@ -116,6 +116,24 @@ describe("FormFeedback", () => {
     });
   });
 
+  it("links the feedback to the form attempt", async () => {
+    const user = userEvent.setup();
+    render(
+      <FormFeedback
+        formId="ma/court-order"
+        attemptId="0123456789abcdef0123456789abcdef"
+      />,
+    );
+
+    await submitPositive(user);
+
+    await waitFor(() =>
+      expect(getSubmitBody().attempt_id).toBe(
+        "0123456789abcdef0123456789abcdef",
+      ),
+    );
+  });
+
   it("includes the comment in the submission when provided", async () => {
     const user = userEvent.setup();
     render(<FormFeedback formId="ma/court-order" />);
