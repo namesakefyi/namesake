@@ -270,10 +270,9 @@ describe("FormContainer", () => {
 
       expect(sentEvents()).toContainEqual(
         expect.objectContaining({
-          event: "error_occurred",
-          error_type: "validation",
+          event: "step_change_failed",
           step_id: "contact",
-          field_name: "email",
+          error_details: "email: typeMismatch",
         }),
       );
     });
@@ -286,8 +285,8 @@ describe("FormContainer", () => {
       await waitFor(() =>
         expect(sentEvents()).toEqual([
           expect.objectContaining({
-            event: "error_occurred",
-            error_type: "steps_load_failed",
+            event: "steps_load_failed",
+            error_details: "Error: offline",
           }),
         ]),
       );

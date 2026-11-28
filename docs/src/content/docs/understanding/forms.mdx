@@ -142,12 +142,11 @@ Someone fills out the court order form (`ma/court-order`) embedded in the [Massa
 
     ```json
     {
-      "event": "error_occurred",
+      "event": "step_change_failed",
       "form_id": "ma/court-order",
       "attempt_id": "3f9c2a7be1d84c06a5b2e8f41d7c9a30",
-      "error_type": "validation",
       "step_id": "contact-info",
-      "field_name": "email",
+      "error_details": "email: typeMismatch",
       "utc_timestamp": "2026-10-01 14:03:10"
     }
     ```

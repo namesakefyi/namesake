@@ -22,6 +22,19 @@ export interface FormStepProps {
   className?: string;
 }
 
+const VALIDITY_CHECKS = [
+  "valueMissing",
+  "typeMismatch",
+  "patternMismatch",
+  "tooLong",
+  "tooShort",
+  "rangeUnderflow",
+  "rangeOverflow",
+  "stepMismatch",
+  "badInput",
+  "customError",
+] as const satisfies readonly (keyof ValidityState)[];
+
 export function FormStep({ step, className }: FormStepProps) {
   const data = useWatch() as FormData;
   const title = resolveText(step.title, data);
@@ -42,8 +55,11 @@ export function FormStep({ step, className }: FormStepProps) {
     setTimeout(() => {
       isReportingInvalid.current = false;
     });
-    const field = (e.target as Partial<HTMLInputElement>).name;
-    onValidationError?.(field || undefined);
+    const { name, validity } = e.target as Partial<HTMLInputElement>;
+    const failedChecks = VALIDITY_CHECKS.filter((check) => validity?.[check]);
+    onValidationError?.(
+      `${name || "unnamed field"}: ${failedChecks.join(", ")}`,
+    );
   };
 
   return (

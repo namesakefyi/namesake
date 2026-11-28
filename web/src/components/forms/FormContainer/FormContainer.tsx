@@ -3,6 +3,7 @@ import { FormProvider } from "react-hook-form";
 import type { FormDefinition, Step } from "#constants/forms";
 import {
   createFormTracker,
+  describeError,
   trackBlankDownload,
   trackStepsLoadFailed,
 } from "#lib/analytics/formAnalytics";
@@ -53,7 +54,7 @@ function useFormSteps(formId: string): readonly Step[] | undefined {
       })
       .catch((error) => {
         console.error(`Failed to load form "${formId}":`, error);
-        trackStepsLoadFailed(formId);
+        trackStepsLoadFailed(formId, error);
       });
     return () => {
       isCurrent = false;
@@ -235,7 +236,7 @@ function LoadedFormContainer({
             scrollToFormTop();
           } catch (error) {
             console.error("Form submission failed:", error);
-            send({ type: "DOWNLOAD_ERROR" });
+            send({ type: "DOWNLOAD_ERROR", details: describeError(error) });
             setSubmitError(
               "Something went wrong while generating your download. Please try again.",
             );
@@ -252,13 +253,13 @@ function LoadedFormContainer({
     try {
       await onSubmit();
     } catch (error) {
-      tracker.trackError("redownload_failed");
+      tracker.trackError("redownload_failed", describeError(error));
       throw error;
     }
   }, [onSubmit, tracker]);
 
   const onValidationError = useCallback(
-    (field?: string) => tracker.trackError("validation", field),
+    (details: string) => tracker.trackError("step_change_failed", details),
     [tracker],
   );
 

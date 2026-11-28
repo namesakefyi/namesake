@@ -6,8 +6,7 @@ CREATE TABLE form_events (
   step_id TEXT,
   to_step_id TEXT,
   ms_active_on_step INTEGER,
-  error_type TEXT,
-  field_name TEXT,
+  error_details TEXT,
   utc_timestamp DATETIME DEFAULT CURRENT_TIMESTAMP
 );
 

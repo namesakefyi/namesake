@@ -7,9 +7,22 @@ import {
   getPhase,
   SCREEN_STEP_IDS,
 } from "#lib/forms/createFormMachine";
-import type { FormAttemptSummary, FormEvent } from "./formEventSchema";
+import {
+  ERROR_DETAILS_MAX_LENGTH,
+  type FormAttemptSummary,
+  type FormEvent,
+} from "./formEventSchema";
 
-type ErrorType = NonNullable<FormEvent["error_type"]>;
+type ErrorEvent = Extract<
+  FormEvent["event"],
+  "step_change_failed" | "download_failed" | "redownload_failed"
+>;
+
+export function describeError(error: unknown): string {
+  const details =
+    error instanceof Error ? `${error.name}: ${error.message}` : String(error);
+  return details.slice(0, ERROR_DETAILS_MAX_LENGTH);
+}
 
 const UNTIMED_STEP_IDS = new Set<string>([
   SCREEN_STEP_IDS.title,
@@ -25,11 +38,11 @@ export function trackBlankDownload(formId: string) {
   sendEvent({ event: "blank_downloaded", form_id: formId });
 }
 
-export function trackStepsLoadFailed(formId: string) {
+export function trackStepsLoadFailed(formId: string, error: unknown) {
   sendEvent({
-    event: "error_occurred",
+    event: "steps_load_failed",
     form_id: formId,
-    error_type: "steps_load_failed",
+    error_details: describeError(error),
   });
 }
 
@@ -92,12 +105,11 @@ export function createFormTracker({ formId, steps }: CreateFormTrackerOptions) {
     else pause();
   };
 
-  const trackError = (errorType: ErrorType, fieldName?: string) => {
+  const trackError = (event: ErrorEvent, details?: string) => {
     send({
-      event: "error_occurred",
-      error_type: errorType,
+      event,
       step_id: stepId ?? undefined,
-      field_name: fieldName,
+      error_details: details?.slice(0, ERROR_DETAILS_MAX_LENGTH),
     });
   };
 
@@ -144,7 +156,9 @@ export function createFormTracker({ formId, steps }: CreateFormTrackerOptions) {
         enterStep(toStepId);
       }),
       actor.on("formDownloaded", () => send({ event: "form_downloaded" })),
-      actor.on("downloadFailed", () => trackError("download_failed")),
+      actor.on("downloadFailed", ({ details }) =>
+        trackError("download_failed", details),
+      ),
     ];
 
     const onVisibilityChange = () => {

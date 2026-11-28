@@ -8,6 +8,7 @@ import {
 } from "#lib/forms/createFormMachine";
 import {
   createFormTracker,
+  describeError,
   trackBlankDownload,
   trackStepsLoadFailed,
 } from "../formAnalytics";
@@ -191,15 +192,18 @@ describe("createFormTracker", () => {
     );
     const { send } = startForm({ snapshot });
     now = 1000;
-    send({ type: "DOWNLOAD" }, { type: "DOWNLOAD_ERROR" });
+    send(
+      { type: "DOWNLOAD" },
+      { type: "DOWNLOAD_ERROR", details: "TypeError: Failed to fetch" },
+    );
     now = 3000;
     send({ type: "DOWNLOAD" }, { type: "DOWNLOAD_DONE" });
 
     expect(sentEvents()).toEqual([
       expect.objectContaining({
-        event: "error_occurred",
-        error_type: "download_failed",
+        event: "download_failed",
         step_id: "review",
+        error_details: "TypeError: Failed to fetch",
       }),
       expect.objectContaining({
         step_id: "review",
@@ -270,28 +274,43 @@ describe("trackError", () => {
   it("sends the error with the attempt and current step", () => {
     const { actor, tracker, send } = startForm();
     send({ type: "START" }, { type: "GOTO_STEP", stepId: "second" });
-    tracker.trackError("validation", "newFirstName");
+    tracker.trackError("step_change_failed", "newFirstName: valueMissing");
 
     expect(sentEvents().at(-1)).toEqual(
       expect.objectContaining({
-        event: "error_occurred",
+        event: "step_change_failed",
         attempt_id: actor.getSnapshot().context.attemptId,
-        error_type: "validation",
         step_id: "second",
-        field_name: "newFirstName",
+        error_details: "newFirstName: valueMissing",
       }),
     );
+  });
+
+  it("caps error details at 500 characters", () => {
+    const { tracker } = startForm();
+    tracker.trackError("download_failed", "x".repeat(600));
+
+    expect(sentEvents().at(-1).error_details).toHaveLength(500);
+  });
+});
+
+describe("describeError", () => {
+  it("gives an error's name and message, and stringifies anything else", () => {
+    expect(describeError(new TypeError("Failed to fetch"))).toBe(
+      "TypeError: Failed to fetch",
+    );
+    expect(describeError("offline")).toBe("offline");
   });
 });
 
 describe("trackStepsLoadFailed", () => {
   it("sends an error without an attempt", () => {
-    trackStepsLoadFailed("ma/court-order");
+    trackStepsLoadFailed("ma/court-order", new Error("offline"));
     expect(sentEvents()).toEqual([
       {
-        event: "error_occurred",
+        event: "steps_load_failed",
         form_id: "ma/court-order",
-        error_type: "steps_load_failed",
+        error_details: "Error: offline",
       },
     ]);
   });

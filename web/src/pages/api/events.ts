@@ -26,7 +26,7 @@ export const POST: APIRoute = async ({ request }) => {
   const event = result.data;
   const insert = db
     .prepare(
-      "INSERT INTO form_events (event, form_id, attempt_id, step_id, to_step_id, ms_active_on_step, error_type, field_name) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+      "INSERT INTO form_events (event, form_id, attempt_id, step_id, to_step_id, ms_active_on_step, error_details) VALUES (?, ?, ?, ?, ?, ?, ?)",
     )
     .bind(
       event.event,
@@ -35,8 +35,7 @@ export const POST: APIRoute = async ({ request }) => {
       event.step_id ?? null,
       event.to_step_id ?? null,
       event.ms_active_on_step ?? null,
-      event.error_type ?? null,
-      event.field_name ?? null,
+      event.error_details ?? null,
     )
     .run();
   waitUntil(insert);

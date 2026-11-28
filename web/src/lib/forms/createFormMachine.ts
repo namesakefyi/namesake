@@ -25,7 +25,7 @@ export type FormMachineEvent =
   | { type: "SAVE_EDIT" }
   | { type: "DOWNLOAD" }
   | { type: "DOWNLOAD_DONE" }
-  | { type: "DOWNLOAD_ERROR" };
+  | { type: "DOWNLOAD_ERROR"; details?: string };
 
 export const SCREEN_STEP_IDS = {
   title: "title",
@@ -37,7 +37,7 @@ export type FormMachineEmitted =
   | { type: "formStarted" }
   | { type: "stepChanged"; fromStepId: string | null; toStepId: string | null }
   | { type: "formDownloaded" }
-  | { type: "downloadFailed" };
+  | { type: "downloadFailed"; details?: string };
 
 interface CreateFormMachineOptions {
   id: string;
@@ -182,7 +182,10 @@ export function createFormMachine({ id, steps }: CreateFormMachineOptions) {
           },
           DOWNLOAD_ERROR: {
             target: "review",
-            actions: emit({ type: "downloadFailed" }),
+            actions: emit(({ event }) => ({
+              type: "downloadFailed",
+              details: event.details,
+            })),
           },
         },
       },

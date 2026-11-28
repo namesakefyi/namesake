@@ -140,20 +140,21 @@ GROUP BY form_id, step_id, to_step_id
 ORDER BY form_id, changes DESC;
 
 -- 4a. Errors per form and step, by month
-SELECT strftime('%Y-%m', utc_timestamp) AS month, form_id, error_type,
+SELECT strftime('%Y-%m', utc_timestamp) AS month, form_id, event,
   COALESCE(step_id, '(none)') AS step_id,
   COUNT(*) AS errors,
   COUNT(DISTINCT attempt_id) AS attempts_affected
 FROM form_events
-WHERE event = 'error_occurred'
-GROUP BY month, form_id, error_type, step_id
+WHERE event IN ('step_change_failed', 'download_failed', 'redownload_failed', 'steps_load_failed')
+GROUP BY month, form_id, event, step_id
 ORDER BY month DESC, errors DESC;
 
--- 4b. Fields that most often stop people moving on
-SELECT form_id, step_id, field_name, COUNT(*) AS times_blocked,
-  COUNT(DISTINCT attempt_id) AS attempts_affected
+-- 4b. Most common error details, for debugging
+SELECT form_id, event, step_id, error_details, COUNT(*) AS times,
+  COUNT(DISTINCT attempt_id) AS attempts_affected,
+  MAX(utc_timestamp) AS last_seen
 FROM form_events
-WHERE event = 'error_occurred' AND error_type = 'validation'
-GROUP BY form_id, step_id, field_name
-ORDER BY times_blocked DESC
+WHERE error_details IS NOT NULL
+GROUP BY form_id, event, step_id, error_details
+ORDER BY times DESC
 LIMIT 50;
