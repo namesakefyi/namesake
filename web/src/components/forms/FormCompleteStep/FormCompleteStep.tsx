@@ -1,6 +1,7 @@
 import { RiDownloadLine, RiRestartLine } from "@remixicon/react";
 import { useEffect, useState } from "react";
 import { clearFormProgress, countFields } from "#db/database";
+import { Banner } from "../../common/Banner";
 import { Button } from "../../common/Button";
 import { Heading } from "../../common/Content/Content";
 import { ClearDataButton } from "../ClearDataButton";
@@ -25,15 +26,49 @@ export function FormCompleteStep({
 }: FormCompleteStepProps) {
   const [isDownloading, setIsDownloading] = useState(false);
   const [responseCount, setResponseCount] = useState<number | null>(null);
+  const [hasCountError, setHasCountError] = useState(false);
 
   useEffect(() => {
     countFields()
       .then(setResponseCount)
       .catch((error) => {
         console.error("Failed to fetch response count:", error);
-        setResponseCount(0);
+        setHasCountError(true);
       });
   }, []);
+
+  const handleClear = () => {
+    setHasCountError(false);
+    setResponseCount(0);
+  };
+
+  const renderStoredData = () => {
+    if (hasCountError) {
+      return (
+        <>
+          <Banner variant="error">
+            We couldn’t check the data stored on this browser. You can still
+            clear it.
+          </Banner>
+          <ClearDataButton onClear={handleClear} />
+        </>
+      );
+    }
+    if (responseCount === null) return <p>Loading...</p>;
+    return (
+      <>
+        <StoredDataSummary count={responseCount} />
+        {responseCount > 0 ? (
+          <ClearDataButton count={responseCount} onClear={handleClear} />
+        ) : (
+          <p>
+            If you are using a public computer, remember to clean up any
+            downloaded files when you are done!
+          </p>
+        )}
+      </>
+    );
+  };
 
   useEffect(() => {
     if (inline) return;
@@ -74,22 +109,7 @@ export function FormCompleteStep({
       </header>
       <div className="form-complete-step-content">
         <FormFeedback formId={formId} />
-        {responseCount !== null && (
-          <div className="form-complete-step-data">
-            <StoredDataSummary count={responseCount} />
-            {responseCount > 0 ? (
-              <ClearDataButton
-                count={responseCount}
-                onClear={() => setResponseCount(0)}
-              />
-            ) : (
-              <p>
-                If you are using a public computer, remember to clean up any
-                downloaded files when you are done!
-              </p>
-            )}
-          </div>
-        )}
+        <div className="form-complete-step-data">{renderStoredData()}</div>
         <div className="form-complete-actions">
           <form onSubmit={handleSubmit}>
             <Button

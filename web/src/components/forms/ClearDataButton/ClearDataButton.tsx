@@ -1,6 +1,6 @@
 import { RiDeleteBin2Line } from "@remixicon/react";
 import { useState } from "react";
-import { clearAllFields } from "#db/database";
+import { clearAllData } from "#db/database";
 import { pluralize } from "#lib/utils/pluralize";
 import { Banner } from "../../common/Banner";
 import { Button } from "../../common/Button";
@@ -10,7 +10,7 @@ import { Modal } from "../../common/Modal";
 import "./ClearDataButton.css";
 
 export interface ClearDataButtonProps {
-  count: number;
+  count?: number;
   onClear?: () => void;
 }
 
@@ -19,10 +19,16 @@ export function ClearDataButton({ count, onClear }: ClearDataButtonProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
+  const handleOpenChange = (open: boolean) => {
+    if (open) setErrorMessage(null);
+    setIsOpen(open);
+  };
+
   const handleDelete = async () => {
+    setErrorMessage(null);
     setIsDeleting(true);
     try {
-      await clearAllFields();
+      await clearAllData();
       setIsOpen(false);
       onClear?.();
     } catch (error) {
@@ -33,7 +39,7 @@ export function ClearDataButton({ count, onClear }: ClearDataButtonProps) {
   };
 
   return (
-    <DialogTrigger isOpen={isOpen} onOpenChange={setIsOpen}>
+    <DialogTrigger isOpen={isOpen} onOpenChange={handleOpenChange}>
       <Button variant="secondary" icon={RiDeleteBin2Line}>
         Clear data
       </Button>
@@ -42,8 +48,16 @@ export function ClearDataButton({ count, onClear }: ClearDataButtonProps) {
           <div className="clear-data-dialog">
             <Heading slot="title">Clear data?</Heading>
             <p className="clear-data-dialog-description">
-              This will permanently delete all{" "}
-              <strong>{`${count} form ${pluralize(count, "response")}`}</strong>{" "}
+              This will permanently delete{" "}
+              {count === undefined ? (
+                <strong>all form responses and progress</strong>
+              ) : (
+                <>
+                  all{" "}
+                  <strong>{`${count} form ${pluralize(count, "response")}`}</strong>{" "}
+                  and form progress
+                </>
+              )}{" "}
               from this browser. You cannot undo this action.
             </p>
             {errorMessage && <Banner variant="error">{errorMessage}</Banner>}

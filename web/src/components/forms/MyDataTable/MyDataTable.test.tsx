@@ -2,16 +2,19 @@ import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import type { Step } from "#constants/forms";
+import { getAllFields } from "#db/database";
+import { loadFormSteps } from "#lib/forms/loadForm";
 import { q } from "#lib/forms/questions";
 import { MyDataTable } from "./MyDataTable";
 
 vi.mock("#db/database", () => ({
-  clearAllFields: vi.fn().mockResolvedValue(undefined),
+  clearAllData: vi.fn().mockResolvedValue(undefined),
   getAllFields: vi.fn().mockResolvedValue([
     { field: "unknownField", value: "Leftover" },
     { field: "phoneNumber", value: "(617) 555-0100" },
     { field: "oldFirstName", value: "Sylvia" },
     { field: "email", value: "sylvia@example.com" },
+    { field: "newFirstName", value: "" },
   ]),
 }));
 
@@ -23,6 +26,8 @@ const nameStep: Step = {
       label: "First name",
       reviewLabel: "Old first name",
     }),
+    q.shortText("newFirstName", { label: "New first name" }),
+    q.shortText("middleName", { label: "Middle name" }),
   ],
 };
 
@@ -101,5 +106,75 @@ describe("MyDataTable", () => {
     expect(screen.getByText(/no form responses/i)).toBeInTheDocument();
     expect(screen.getByText(/as you fill out forms/i)).toBeInTheDocument();
     expect(screen.queryByText(/public computer/i)).not.toBeInTheDocument();
+  });
+
+  it("shows the empty state when nothing is stored", async () => {
+    vi.mocked(getAllFields).mockResolvedValueOnce([]);
+    render(<MyDataTable />);
+
+    expect(await screen.findByText(/no form responses/i)).toBeInTheDocument();
+    expect(screen.getByText(/as you fill out forms/i)).toBeInTheDocument();
+    expect(screen.queryAllByRole("heading", { level: 2 })).toHaveLength(0);
+  });
+
+  it("counts only the answers it shows", async () => {
+    render(<MyDataTable />);
+
+    expect(await screen.findByText("4 responses")).toBeInTheDocument();
+  });
+
+  it("formats answers that no form defines", async () => {
+    vi.mocked(getAllFields).mockResolvedValueOnce(
+      [
+        { field: "leftoverList", value: ["a", "", "b"] },
+        { field: "leftoverFlag", value: true },
+        { field: "leftoverObject", value: { city: "Boston" } },
+        { field: "leftoverNull", value: null },
+      ].map((record) => ({ ...record, createdAt: 0, updatedAt: 0 })),
+    );
+    render(<MyDataTable />);
+
+    const other = await screen.findByRole("heading", { name: "Other answers" });
+    const definitions = within(
+      other.closest("section") as HTMLElement,
+    ).getAllByRole("definition");
+    expect(definitions.map((definition) => definition.textContent)).toEqual([
+      "a, b",
+      "Yes",
+      '{"city":"Boston"}',
+    ]);
+  });
+
+  it("shows other forms' answers when one form fails to load", async () => {
+    const consoleError = vi
+      .spyOn(console, "error")
+      .mockImplementation(() => {});
+    vi.mocked(loadFormSteps).mockRejectedValueOnce(new Error("Import failed"));
+    render(<MyDataTable />);
+
+    expect(
+      await screen.findByRole("heading", { name: "Passport" }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /clear data/i })).toBeVisible();
+    expect(consoleError).toHaveBeenCalled();
+    consoleError.mockRestore();
+  });
+
+  it("shows an error and the clear button when stored data fails to load", async () => {
+    const consoleError = vi
+      .spyOn(console, "error")
+      .mockImplementation(() => {});
+    vi.mocked(getAllFields).mockRejectedValueOnce(new Error("IDB failed"));
+    render(<MyDataTable />);
+
+    expect(
+      await screen.findByText(/couldn’t read the data/i),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: /clear data/i }),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/no form responses/i)).not.toBeInTheDocument();
+    expect(consoleError).toHaveBeenCalled();
+    consoleError.mockRestore();
   });
 });

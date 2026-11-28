@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import "fake-indexeddb/auto";
 import { IDBFactory } from "fake-indexeddb";
 import {
+  clearAllData,
   clearAllFields,
   clearFormProgress,
   countFields,
@@ -161,6 +162,18 @@ describe("IndexedDB Database Operations", () => {
 
     it("should not throw error when clearing empty database", async () => {
       await expect(clearAllFields()).resolves.not.toThrow();
+    });
+  });
+
+  describe("clearAllData", () => {
+    it("clears fields and form progress", async () => {
+      await saveField("firstName", "Sylvia");
+      await saveFormProgress("some-form", { value: "filling" });
+
+      await clearAllData();
+
+      expect(await countFields()).toBe(0);
+      expect(await getFormProgress("some-form")).toBeUndefined();
     });
   });
 
