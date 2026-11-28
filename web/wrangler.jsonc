@@ -21,5 +21,14 @@
       "database_id": "24c35a7d-dfc9-4680-81d5-720469986bca"
     }
   ],
-  "preview_urls": true
+  "preview_urls": true,
+  "previews": {
+    "d1_databases": [
+      {
+        "binding": "DB",
+        "database_name": "namesake-preview",
+        "database_id": "2be3a449-7583-4c25-8378-bf7f07f8ec23"
+      }
+    ]
+  }
 }

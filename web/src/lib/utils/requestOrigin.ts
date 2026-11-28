@@ -1,6 +1,7 @@
 export const PRODUCTION_ORIGIN = "https://namesake.fyi";
 
 const ALLOWED_ORIGINS = [PRODUCTION_ORIGIN, "http://localhost:4321"];
+const PREVIEW_HOST_SUFFIX = ".namesake.workers.dev";
 
 export function getOrigin(request: Request): string {
   return request.headers.get("Origin") ?? "";
@@ -14,5 +15,9 @@ export function getOrigin(request: Request): string {
  * // true
  */
 export function isAllowedOrigin(request: Request): boolean {
-  return ALLOWED_ORIGINS.includes(getOrigin(request));
+  const origin = getOrigin(request);
+  if (ALLOWED_ORIGINS.includes(origin)) return true;
+  if (!URL.canParse(origin)) return false;
+  const { protocol, hostname } = new URL(origin);
+  return protocol === "https:" && hostname.endsWith(PREVIEW_HOST_SUFFIX);
 }

@@ -13,8 +13,23 @@ describe("isAllowedOrigin", () => {
     expect(isAllowedOrigin(requestFrom("http://localhost:4321"))).toBe(true);
   });
 
+  it("allows Cloudflare previews of the site", () => {
+    expect(
+      isAllowedOrigin(
+        requestFrom("https://analytics-web.namesake.workers.dev"),
+      ),
+    ).toBe(true);
+  });
+
   it("rejects other origins and requests without one", () => {
     expect(isAllowedOrigin(requestFrom("https://example.com"))).toBe(false);
+    expect(
+      isAllowedOrigin(requestFrom("https://namesake.workers.dev.example.com")),
+    ).toBe(false);
+    expect(
+      isAllowedOrigin(requestFrom("http://analytics-web.namesake.workers.dev")),
+    ).toBe(false);
+    expect(isAllowedOrigin(requestFrom("not a url"))).toBe(false);
     expect(isAllowedOrigin(requestFrom())).toBe(false);
   });
 });

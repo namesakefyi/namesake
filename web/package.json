@@ -17,6 +17,7 @@
     "preview": "astro preview",
     "astro": "astro",
     "types": "wrangler types",
+    "db:migrate:preview": "wrangler d1 migrations apply DB --remote --config wrangler.preview-migrations.jsonc",
     "test": "vitest",
     "test:once": "vitest run",
     "test:debug": "vitest --inspect-brk --no-file-parallelism",
