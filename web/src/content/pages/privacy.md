@@ -5,7 +5,7 @@ annotation: circle
 color: brown
 ---
 
-**Last updated: June 6, 2026**
+**Last updated: November 29, 2026**
 
 The privacy of your data—and it is your data, not ours!—is a big deal to us. In this policy, we lay out: what data we collect and why; how your data is handled; and your rights with respect to your data. We promise we never sell your data: never have, never will.
 
@@ -25,7 +25,7 @@ Our guiding principle is to collect only what we need. Here's what that means in
 
 ### Website interactions
 
-We collect information about your browsing activity on our website for analytics and statistical purposes such as conversion rate testing and experimenting with new designs. This includes, for example, your browser and operating system versions, your IP address, which web pages you visited and how long they took to load, and which website referred you to us.
+We collect information about your browsing activity on our website for analytics and statistical purposes such as conversion rate testing and experimenting with new designs. This includes, for example, your device type, browser and operating system, your screen size, your country (and state, in the US), which web pages you visited, and which website referred you to us. We don't store your IP address; to count unique visitors, we combine it with your browser details and a random value that changes daily, and keep only the scrambled result.
 
 ### Voluntary correspondence
 

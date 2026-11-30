@@ -89,6 +89,11 @@ const pageTitle = Astro.url.pathname === "/" ? title : `${title} · Namesake`;
     <Footer />
     <DonatePopover />
     <script>
+      import { trackPageView } from "#lib/analytics/trackPageView";
+
+      trackPageView();
+    </script>
+    <script>
       // Print media lazy-loading bypass
       window.addEventListener("beforeprint", () => {
         document.querySelectorAll("img[loading]").forEach((img) => {

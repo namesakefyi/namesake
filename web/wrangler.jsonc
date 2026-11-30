@@ -21,6 +21,7 @@
       "database_id": "24c35a7d-dfc9-4680-81d5-720469986bca"
     }
   ],
+  "kv_namespaces": [{ "binding": "VISITOR_SALTS" }],
   "ratelimits": [
     {
       "name": "FEEDBACK_RATE_LIMITER",
@@ -31,6 +32,11 @@
       "name": "EVENTS_RATE_LIMITER",
       "namespace_id": "1002",
       "simple": { "limit": 100, "period": 60 }
+    },
+    {
+      "name": "VIEWS_RATE_LIMITER",
+      "namespace_id": "1005",
+      "simple": { "limit": 300, "period": 60 }
     }
   ],
   "preview_urls": true,
@@ -42,6 +48,7 @@
         "database_id": "2be3a449-7583-4c25-8378-bf7f07f8ec23"
       }
     ],
+    "kv_namespaces": [{ "binding": "VISITOR_SALTS" }],
     "ratelimits": [
       {
         "name": "FEEDBACK_RATE_LIMITER",
@@ -52,6 +59,11 @@
         "name": "EVENTS_RATE_LIMITER",
         "namespace_id": "1004",
         "simple": { "limit": 100, "period": 60 }
+      },
+      {
+        "name": "VIEWS_RATE_LIMITER",
+        "namespace_id": "1006",
+        "simple": { "limit": 300, "period": 60 }
       }
     ]
   }
