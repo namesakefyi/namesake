@@ -1,5 +1,3 @@
--- Forms moved into jurisdiction folders, so their ids now include the
--- jurisdiction (`ma/court-order`).
 ALTER TABLE form_feedback RENAME COLUMN form_slug TO form_id;
 
 UPDATE form_feedback SET form_id = CASE form_id
