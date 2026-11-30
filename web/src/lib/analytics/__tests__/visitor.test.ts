@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { forgetSalts, todaysSalt, utcDay, visitorId } from "../visitor";
 
-// A stand-in for KV holding salts in a Map, recording each write's expiry.
+// In-memory KV that records each write's expiration.
 function fakeSalts(stored = new Map<string, string>()) {
   const expirations = new Map<string, number | undefined>();
   const salts = {

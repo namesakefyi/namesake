@@ -1,20 +1,16 @@
-// The anonymous visitor ID for page views: a hash of the IP address and user
-// agent with a salt that is replaced each day. Neither input is stored. Salts
-// live in Workers KV, which expires each one shortly after its day ends and,
-// unlike D1, has no point-in-time restore to bring it back, so once it's gone
-// its hashes can't be traced back to anyone or linked to another day's.
+// Anonymous visitor IDs: a hash of IP address and user agent with a daily
+// salt, kept in KV until shortly after its day ends.
 
 const VISITOR_ID_LENGTH = 16;
 const DAY_MS = 24 * 60 * 60 * 1000;
-// How long a salt outlives its day, for requests that started just before
-// midnight.
+// Covers requests that started just before midnight.
 const SALT_GRACE_MS = 5 * 60 * 1000;
 
 const toHex = (bytes: Uint8Array) =>
   Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
 
 /**
- * Given a date, return its UTC day, the key for that day's salt.
+ * Given a date, return its UTC day, the salt's KV key.
  *
  * @example
  * utcDay(new Date("2026-11-29T23:30:00Z"))
@@ -24,15 +20,10 @@ export function utcDay(date: Date): string {
   return date.toISOString().slice(0, 10);
 }
 
-// Salts this isolate has read or made, so each makes at most one per day.
+// Per-isolate cache, so each isolate makes at most one salt a day.
 const remembered = new Map<string, string>();
 
-/**
- * Given the salts namespace, return today's salt, making it on first use. It
- * expires five minutes after the UTC day ends. KV is eventually consistent,
- * so in the first minute of a day two locations can each make a salt; the
- * last one written wins everywhere within about a minute.
- */
+/** Given the salts namespace, return today's salt, making it on first use. */
 export async function todaysSalt(
   salts: KVNamespace,
   now = new Date(),
@@ -54,14 +45,14 @@ export async function todaysSalt(
   return salt;
 }
 
-/** Forget the salts this isolate remembers. For tests. */
+/** Clear the per-isolate cache. For tests. */
 export function forgetSalts(): void {
   remembered.clear();
 }
 
 /**
- * Given a salt, an IP address and a user agent, return a visitor ID: the
- * start of their SHA-256 hash, in hex.
+ * Given a salt, an IP address and a user agent, return a truncated SHA-256
+ * hash in hex.
  *
  * @example
  * await visitorId("9b2…", "203.0.113.7", "Mozilla/5.0 …")

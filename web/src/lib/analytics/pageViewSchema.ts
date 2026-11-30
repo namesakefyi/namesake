@@ -4,10 +4,15 @@ export const PATH_MAX_LENGTH = 300;
 export const REFERRER_MAX_LENGTH = 2000;
 export const SCREEN_WIDTH_MAX = 10_000;
 
+/** Subdomains dropped from referrer hosts, so a site counts as one referrer. */
+export const IGNORED_REFERRER_SUBDOMAINS = ["www", "m", "l", "lm", "go"];
+const IGNORED_SUBDOMAIN_PATTERN = new RegExp(
+  `^(?:${IGNORED_REFERRER_SUBDOMAINS.join("|")})\\.(?=[^.]+\\.[^.]+)`,
+);
+
 /** What the page view script sends to `/api/view`. */
 export const PageViewSchema = z.object({
-  // A path alone: no query string or fragment. A trailing slash is dropped,
-  // since `/forms/` and `/forms` are the same page.
+  // Without a query string or fragment; a trailing slash is dropped.
   path: z
     .string()
     .max(PATH_MAX_LENGTH)
@@ -20,9 +25,8 @@ export const PageViewSchema = z.object({
 export type PageView = z.output<typeof PageViewSchema>;
 
 /**
- * Given a referrer URL, return its host, without a `www.`, `m.`, `l.`, `lm.`
- * or `go.` subdomain when a domain remains, so a site's web, mobile and
- * link-redirect hosts count as one referrer. Return null without one.
+ * Given a referrer URL, return its host without an ignored subdomain, or
+ * null without a valid URL.
  *
  * @example
  * referrerHost("https://l.facebook.com/l.php?u=…")
@@ -33,5 +37,5 @@ export type PageView = z.output<typeof PageViewSchema>;
 export function referrerHost(referrer: string | undefined): string | null {
   if (!referrer || !URL.canParse(referrer)) return null;
   const host = new URL(referrer).hostname.toLowerCase();
-  return host.replace(/^(?:www|m|l|lm|go)\.(?=[^.]+\.[^.]+)/, "") || null;
+  return host.replace(IGNORED_SUBDOMAIN_PATTERN, "") || null;
 }

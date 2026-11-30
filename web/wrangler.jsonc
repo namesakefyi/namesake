@@ -21,7 +21,9 @@
       "database_id": "24c35a7d-dfc9-4680-81d5-720469986bca"
     }
   ],
-  "kv_namespaces": [{ "binding": "VISITOR_SALTS" }],
+  "kv_namespaces": [
+    { "binding": "VISITOR_SALTS", "id": "8eca42dd57ca44dd8a8305c423601137" }
+  ],
   "ratelimits": [
     {
       "name": "FEEDBACK_RATE_LIMITER",
@@ -48,7 +50,9 @@
         "database_id": "2be3a449-7583-4c25-8378-bf7f07f8ec23"
       }
     ],
-    "kv_namespaces": [{ "binding": "VISITOR_SALTS" }],
+    "kv_namespaces": [
+      { "binding": "VISITOR_SALTS", "id": "4521bb3cb63e4b148704adb459d7c014" }
+    ],
     "ratelimits": [
       {
         "name": "FEEDBACK_RATE_LIMITER",

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { deviceOf, engineOf, operatingSystemOf } from "../userAgent";
 
-// Real user agents: [name, user agent, device, OS, engine].
+// [name, user agent, device, OS, engine]
 const USER_AGENTS = [
   [
     "Chrome on Windows",

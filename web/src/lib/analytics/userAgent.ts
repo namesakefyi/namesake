@@ -1,5 +1,4 @@
-// Coarse traits of a browser from its user agent, for page view analytics.
-// Only these labels are stored, never the user agent itself.
+// Coarse browser labels parsed from a user agent, stored with page views.
 
 export type Device = "desktop" | "mobile" | "tablet";
 export type OperatingSystem =
@@ -13,8 +12,7 @@ export type OperatingSystem =
 export type Engine = "Chrome" | "Safari" | "Firefox" | "Other";
 
 /**
- * Given a user agent, return whether it's a desktop, mobile, or tablet
- * browser. Android tablets leave "Mobile" out of their user agent.
+ * Given a user agent, return its device type. Android tablets omit "Mobile".
  *
  * @example
  * deviceOf("Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) …")
@@ -44,12 +42,9 @@ export function operatingSystemOf(userAgent: string): OperatingSystem {
 }
 
 /**
- * Given a user agent, return its browser engine, named for the browser that
- * leads it: Chrome for every Chromium browser (Edge, Samsung Internet,
- * Brave…), Safari for WebKit, Firefox for Gecko. It reads the engine's own
- * marker rather than the platform, so iOS browsers that use WebKit (Chrome
- * and Firefox there send `CriOS` and `FxiOS`) count as Safari, and any that
- * ship their own engine count as that engine.
+ * Given a user agent, return its browser engine, named for its lead browser:
+ * Chrome for Chromium, Safari for WebKit (including Chrome and Firefox on
+ * iOS), Firefox for Gecko.
  *
  * @example
  * engineOf("… AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36 Edg/131.0.0.0")

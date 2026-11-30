@@ -3,7 +3,11 @@ export const prerender = false;
 import { env, waitUntil } from "cloudflare:workers";
 import type { APIRoute } from "astro";
 import { isbot } from "isbot";
-import { PageViewSchema, referrerHost } from "#lib/analytics/pageViewSchema";
+import {
+  type PageView,
+  PageViewSchema,
+  referrerHost,
+} from "#lib/analytics/pageViewSchema";
 import {
   deviceOf,
   engineOf,
@@ -15,69 +19,76 @@ import { isAllowedOrigin } from "#lib/utils/requestOrigin";
 
 const BODY_MAX_LENGTH = 4096;
 
+const status = (code: number) => new Response(null, { status: code });
+
+type Location = { country?: string; regionCode?: string };
+
 export const POST: APIRoute = async ({ request }) => {
-  if (!isAllowedOrigin(request)) {
-    return new Response(null, { status: 403 });
-  }
-  if (await isRateLimited(env.VIEWS_RATE_LIMITER, request)) {
-    return new Response(null, { status: 429 });
-  }
+  if (!isAllowedOrigin(request)) return status(403);
+  if (await isRateLimited(env.VIEWS_RATE_LIMITER, request)) return status(429);
 
   const userAgent = request.headers.get("User-Agent") ?? "";
-  if (!userAgent || isbot(userAgent)) {
-    return new Response(null, { status: 204 });
-  }
+  if (!userAgent || isbot(userAgent)) return status(204);
 
-  const length = Number(request.headers.get("Content-Length"));
-  if (length > BODY_MAX_LENGTH) {
-    return new Response(null, { status: 413 });
+  const view = await readPageView(request);
+  if (view instanceof Response) return view;
+
+  const db = env.DB;
+  const salts = env.VISITOR_SALTS;
+  if (!db || !salts) return status(503);
+
+  waitUntil(recordPageView(db, salts, request, userAgent, view));
+  return status(204);
+};
+
+/**
+ * Given a request, return its page view, or an error response when the body
+ * is too large, not JSON or doesn't match the schema.
+ */
+async function readPageView(request: Request): Promise<PageView | Response> {
+  if (Number(request.headers.get("Content-Length")) > BODY_MAX_LENGTH) {
+    return status(413);
   }
   const text = await request.text();
-  if (text.length > BODY_MAX_LENGTH) {
-    return new Response(null, { status: 413 });
-  }
+  if (text.length > BODY_MAX_LENGTH) return status(413);
+
   let body: unknown;
   try {
     body = JSON.parse(text);
   } catch {
-    return new Response(null, { status: 400 });
+    return status(400);
   }
-
   const result = PageViewSchema.safeParse(body);
-  if (!result.success) return new Response(null, { status: 400 });
+  return result.success ? result.data : status(400);
+}
 
-  const db = env.DB;
-  const salts = env.VISITOR_SALTS;
-  if (!db || !salts) return new Response(null, { status: 503 });
-
-  const { path, referrer, width } = result.data;
+/** Insert a page view with its visitor ID, device labels and location. */
+async function recordPageView(
+  db: D1Database,
+  salts: KVNamespace,
+  request: Request,
+  userAgent: string,
+  { path, referrer, width }: PageView,
+): Promise<void> {
   const ip = request.headers.get("CF-Connecting-IP") ?? "";
-  const cf = (
-    request as Request & { cf?: { country?: string; regionCode?: string } }
-  ).cf;
-  const country = cf?.country ?? null;
+  const visitor = await visitorId(await todaysSalt(salts), ip, userAgent);
+  const { country = null, regionCode = null } =
+    (request as Request & { cf?: Location }).cf ?? {};
 
-  waitUntil(
-    (async () => {
-      const visitor = await visitorId(await todaysSalt(salts), ip, userAgent);
-      await db
-        .prepare(
-          "INSERT INTO page_views (path, referrer_host, visitor, screen_width, device, os, engine, country, region) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
-        )
-        .bind(
-          path,
-          referrerHost(referrer),
-          visitor,
-          width ?? null,
-          deviceOf(userAgent),
-          operatingSystemOf(userAgent),
-          engineOf(userAgent),
-          country,
-          country === "US" ? (cf?.regionCode ?? null) : null,
-        )
-        .run();
-    })(),
-  );
-
-  return new Response(null, { status: 204 });
-};
+  await db
+    .prepare(
+      "INSERT INTO page_views (path, referrer_host, visitor, screen_width, device, os, engine, country, region) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+    )
+    .bind(
+      path,
+      referrerHost(referrer),
+      visitor,
+      width ?? null,
+      deviceOf(userAgent),
+      operatingSystemOf(userAgent),
+      engineOf(userAgent),
+      country,
+      country === "US" ? regionCode : null,
+    )
+    .run();
+}
