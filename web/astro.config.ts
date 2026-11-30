@@ -46,6 +46,8 @@ export default defineConfig({
         `/forms/${formId}`,
       ]),
     ),
+    // Shortcuts for social media
+    "/give26": "https://www.every.org/namesake/f/help-namesake-raise-5000",
   },
   fonts: [
     {
