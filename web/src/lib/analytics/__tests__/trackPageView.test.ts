@@ -15,10 +15,28 @@ describe("trackPageView", () => {
     history.replaceState(null, "", "/guides/ma");
   });
 
-  it("sends the path and screen width", () => {
+  it("sends the path, screen width and language", () => {
     trackPageView();
     expect(sentViews()).toEqual([
-      { path: "/guides/ma", width: screen.width || undefined },
+      { path: "/guides/ma", width: screen.width || undefined, language: "en" },
+    ]);
+  });
+
+  it("sends the campaign and whether the page is not found", () => {
+    history.replaceState(
+      null,
+      "",
+      "/guides/ma?utm_source=Newsletter&utm_campaign=june",
+    );
+    document.body.innerHTML = "<div data-not-found></div>";
+    trackPageView();
+    document.body.innerHTML = "";
+    expect(sentViews()).toEqual([
+      expect.objectContaining({
+        source: "newsletter",
+        campaign: "june",
+        notFound: true,
+      }),
     ]);
   });
 

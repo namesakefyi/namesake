@@ -27,12 +27,20 @@ export function trackPageView(): void {
       .prerendering;
     if (sent || prerendering || document.visibilityState !== "visible") return;
     sent = true;
+    const query = new URLSearchParams(location.search);
     navigator.sendBeacon(
       "/api/view",
       JSON.stringify({
         path: location.pathname,
         referrer: document.referrer || undefined,
         width: screen.width || undefined,
+        language: navigator.language?.split("-")[0].toLowerCase() || undefined,
+        source: query.get("utm_source")?.toLowerCase() || undefined,
+        campaign: query.get("utm_campaign")?.toLowerCase() || undefined,
+        installed:
+          window.matchMedia?.("(display-mode: standalone)").matches ||
+          undefined,
+        notFound: document.querySelector("[data-not-found]") ? true : undefined,
       }),
     );
   };

@@ -25,6 +25,7 @@ describe("PageViewSchema", () => {
     ["a fragment", { path: "/guides#faq" }],
     ["a long path", { path: `/${"a".repeat(300)}` }],
     ["a huge width", { path: "/", width: 20_000 }],
+    ["a language region", { path: "/", language: "en-US" }],
   ])("rejects %s", (_, view) => {
     expect(PageViewSchema.safeParse(view).success).toBe(false);
   });

@@ -16,6 +16,15 @@ export const PageViewSchema = z.object({
     .transform((path) => path.replace(/(?<=.)\/+$/, "")),
   referrer: z.string().max(2000).optional(),
   width: z.number().int().min(1).max(10_000).optional(),
+  // Primary language subtag, such as "es".
+  language: z
+    .string()
+    .regex(/^[a-z]{2,3}$/)
+    .optional(),
+  source: z.string().max(100).optional(),
+  campaign: z.string().max(100).optional(),
+  installed: z.boolean().optional(),
+  notFound: z.boolean().optional(),
 });
 
 export type PageView = z.output<typeof PageViewSchema>;

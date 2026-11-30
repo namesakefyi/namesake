@@ -9,7 +9,12 @@ CREATE TABLE page_views (
   os TEXT,
   engine TEXT,
   country TEXT,
-  region TEXT
+  region TEXT,
+  language TEXT,
+  utm_source TEXT,
+  utm_campaign TEXT,
+  installed INTEGER NOT NULL DEFAULT 0,
+  not_found INTEGER NOT NULL DEFAULT 0
 );
 
 CREATE INDEX page_views_utc_timestamp ON page_views (utc_timestamp);

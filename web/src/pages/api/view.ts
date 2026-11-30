@@ -61,7 +61,7 @@ async function recordPageView(
   salts: KVNamespace,
   request: Request,
   userAgent: string,
-  { path, referrer, width }: PageView,
+  view: PageView,
 ): Promise<void> {
   const ip = request.headers.get("CF-Connecting-IP") ?? "";
   const visitor = await visitorId(await todaysSalt(salts), ip, userAgent);
@@ -72,18 +72,23 @@ async function recordPageView(
 
   await db
     .prepare(
-      "INSERT INTO page_views (path, referrer_host, visitor, screen_width, device, os, engine, country, region) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+      "INSERT INTO page_views (path, referrer_host, visitor, screen_width, device, os, engine, country, region, language, utm_source, utm_campaign, installed, not_found) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
     )
     .bind(
-      path,
-      referrerHost(referrer),
+      view.path,
+      referrerHost(view.referrer),
       visitor,
-      width ?? null,
+      view.width ?? null,
       device.type ?? "desktop",
       os.name ?? null,
       engine.name ?? null,
       country,
       country === "US" ? regionCode : null,
+      view.language ?? null,
+      view.source ?? null,
+      view.campaign ?? null,
+      view.installed ? 1 : 0,
+      view.notFound ? 1 : 0,
     )
     .run();
 }
