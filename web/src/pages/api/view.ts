@@ -65,25 +65,29 @@ async function recordPageView(
 ): Promise<void> {
   const ip = request.headers.get("CF-Connecting-IP") ?? "";
   const visitor = await visitorId(await todaysSalt(salts), ip, userAgent);
-  const { device, os, engine } = UAParser(userAgent);
+  const { browser, device, os, engine } = UAParser(userAgent);
   const { country = null, regionCode = null } =
     (request as Request & { cf?: { country?: string; regionCode?: string } })
       .cf ?? {};
 
   await db
     .prepare(
-      "INSERT INTO page_views (path, referrer_host, visitor, screen_width, device, os, engine, country, region, language, utm_source, utm_campaign, installed, not_found) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+      "INSERT INTO page_views (path, referrer_host, visitor, screen_width, device, os, os_version, engine, browser, browser_version, browser_type, country, region, language, utm_source, utm_campaign, installed, not_found) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
     )
     .bind(
       view.path,
       referrerHost(view.referrer),
       visitor,
       view.width ?? null,
-      device.type ?? "desktop",
+      device.type ?? (os.name ? "desktop" : null),
       os.name ?? null,
+      os.version ?? null,
       engine.name ?? null,
+      browser.name ?? null,
+      browser.version ?? null,
+      browser.type ?? null,
       country,
-      country === "US" ? regionCode : null,
+      regionCode,
       view.language ?? null,
       view.source ?? null,
       view.campaign ?? null,

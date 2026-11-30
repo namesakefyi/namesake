@@ -6,19 +6,37 @@ const VISITOR_ID_LENGTH = 16;
 const toHex = (bytes: Uint8Array) =>
   Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
 
-/** Given the salts namespace, return today's salt, making it on first use. */
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+const dayOf = (time: number) => new Date(time).toISOString().slice(0, 10);
+
+/**
+ * Given the salts namespace, return today's salt, making it on first use.
+ * During the last UTC hour it also makes tomorrow's, so KV settles on one
+ * salt before midnight.
+ */
 export async function todaysSalt(
   salts: KVNamespace,
   now = new Date(),
 ): Promise<string> {
-  const day = now.toISOString().slice(0, 10);
-  const known = await salts.get(day);
-  if (known) return known;
+  const day = dayOf(now.getTime());
+  const salt = (await salts.get(day)) ?? (await makeSalt(salts, day));
+  if (now.getUTCHours() === 23) {
+    const tomorrow = dayOf(now.getTime() + DAY_MS);
+    if (!(await salts.get(tomorrow))) await makeSalt(salts, tomorrow);
+  }
+  return salt;
+}
 
+async function makeSalt(salts: KVNamespace, day: string): Promise<string> {
   const salt = toHex(crypto.getRandomValues(new Uint8Array(32)));
-  // Five minutes past midnight: KV rejects expirations under a minute away.
-  const expiration = Date.parse(`${day}T00:05:00Z`) / 1000 + 24 * 60 * 60;
-  await salts.put(day, salt, { expiration });
+  // Five minutes past the day's end: KV rejects expirations under a minute away.
+  const expiration = (Date.parse(`${day}T00:05:00Z`) + DAY_MS) / 1000;
+  try {
+    await salts.put(day, salt, { expiration });
+  } catch {
+    // KV limits writes to a key to one a second; a concurrent salt wins.
+  }
   return salt;
 }
 

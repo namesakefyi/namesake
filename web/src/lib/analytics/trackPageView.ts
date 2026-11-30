@@ -34,7 +34,8 @@ export function trackPageView(): void {
         path: location.pathname,
         referrer: document.referrer || undefined,
         width: screen.width || undefined,
-        language: navigator.language?.split("-")[0].toLowerCase() || undefined,
+        language:
+          navigator.language?.split(/[-_]/)[0].toLowerCase() || undefined,
         source: query.get("utm_source")?.toLowerCase() || undefined,
         campaign: query.get("utm_campaign")?.toLowerCase() || undefined,
         installed:

@@ -6,25 +6,28 @@ const IGNORED_SUBDOMAIN_PATTERN = new RegExp(
   `^(?:${IGNORED_REFERRER_SUBDOMAINS.join("|")})\\.(?=[^.]+\\.[^.]+)`,
 );
 
-/** What the page view script sends to `/api/view`. */
+/**
+ * What the page view script sends to `/api/view`. A malformed optional field
+ * is dropped rather than rejecting the view.
+ */
 export const PageViewSchema = z.object({
   // Without a query string or fragment; a trailing slash is dropped.
   path: z
     .string()
-    .max(300)
     .regex(/^\/[^?#]*$/)
-    .transform((path) => path.replace(/(?<=.)\/+$/, "")),
-  referrer: z.string().max(2000).optional(),
-  width: z.number().int().min(1).max(10_000).optional(),
+    .transform((path) => path.slice(0, 300).replace(/(?<=.)\/+$/, "")),
+  referrer: z.string().max(2000).optional().catch(undefined),
+  width: z.number().int().min(1).max(10_000).optional().catch(undefined),
   // Primary language subtag, such as "es".
   language: z
     .string()
     .regex(/^[a-z]{2,3}$/)
-    .optional(),
-  source: z.string().max(100).optional(),
-  campaign: z.string().max(100).optional(),
-  installed: z.boolean().optional(),
-  notFound: z.boolean().optional(),
+    .optional()
+    .catch(undefined),
+  source: z.string().max(100).optional().catch(undefined),
+  campaign: z.string().max(100).optional().catch(undefined),
+  installed: z.boolean().optional().catch(undefined),
+  notFound: z.boolean().optional().catch(undefined),
 });
 
 export type PageView = z.output<typeof PageViewSchema>;

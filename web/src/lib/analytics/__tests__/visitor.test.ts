@@ -31,6 +31,27 @@ describe("todaysSalt", () => {
     );
   });
 
+  it("makes tomorrow's salt during the last UTC hour", async () => {
+    const { salts, stored } = fakeSalts();
+    await todaysSalt(salts, new Date("2026-11-29T23:10:00Z"));
+    expect([...stored.keys()]).toEqual(["2026-11-29", "2026-11-30"]);
+    const tomorrow = stored.get("2026-11-30");
+    await todaysSalt(salts, new Date("2026-11-29T23:20:00Z"));
+    expect(await todaysSalt(salts, new Date("2026-11-30T00:00:00Z"))).toBe(
+      tomorrow,
+    );
+  });
+
+  it("returns its salt when the write fails", async () => {
+    const { salts } = fakeSalts();
+    salts.put = async () => {
+      throw new Error("429");
+    };
+    expect(await todaysSalt(salts, new Date("2026-11-29T12:00:00Z"))).toMatch(
+      /^[0-9a-f]{64}$/,
+    );
+  });
+
   it("makes a new salt for a new day", async () => {
     const { salts } = fakeSalts();
     const first = await todaysSalt(salts, new Date("2026-11-29T23:59:59Z"));

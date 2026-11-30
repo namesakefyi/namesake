@@ -23,11 +23,25 @@ describe("PageViewSchema", () => {
     ["a relative path", { path: "guides" }],
     ["a query string", { path: "/guides?q=1" }],
     ["a fragment", { path: "/guides#faq" }],
-    ["a long path", { path: `/${"a".repeat(300)}` }],
-    ["a huge width", { path: "/", width: 20_000 }],
-    ["a language region", { path: "/", language: "en-US" }],
   ])("rejects %s", (_, view) => {
     expect(PageViewSchema.safeParse(view).success).toBe(false);
+  });
+
+  it("drops malformed optional fields and keeps the view", () => {
+    expect(
+      PageViewSchema.parse({
+        path: "/",
+        width: 20_000,
+        language: "en-US",
+        campaign: "a".repeat(101),
+      }),
+    ).toEqual({ path: "/" });
+  });
+
+  it("shortens a long path", () => {
+    expect(
+      PageViewSchema.parse({ path: `/${"a".repeat(400)}` }).path,
+    ).toHaveLength(300);
   });
 });
 
