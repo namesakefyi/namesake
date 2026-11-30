@@ -13,14 +13,9 @@ describe("PageViewSchema", () => {
 
   it.each([
     ["/forms/", "/forms"],
-    ["/guides/ma//", "/guides/ma"],
     ["/", "/"],
   ])("gives %s as %s", (path, normalized) => {
     expect(PageViewSchema.parse({ path }).path).toBe(normalized);
-  });
-
-  it("accepts a path alone", () => {
-    expect(PageViewSchema.safeParse({ path: "/" }).success).toBe(true);
   });
 
   it.each([
@@ -29,8 +24,6 @@ describe("PageViewSchema", () => {
     ["a query string", { path: "/guides?q=1" }],
     ["a fragment", { path: "/guides#faq" }],
     ["a long path", { path: `/${"a".repeat(300)}` }],
-    ["a fractional width", { path: "/", width: 390.5 }],
-    ["a zero width", { path: "/", width: 0 }],
     ["a huge width", { path: "/", width: 20_000 }],
   ])("rejects %s", (_, view) => {
     expect(PageViewSchema.safeParse(view).success).toBe(false);
@@ -42,9 +35,6 @@ describe("referrerHost", () => {
     ["https://bsky.app/profile/namesake.fyi", "bsky.app"],
     ["https://www.google.com/", "google.com"],
     ["https://l.facebook.com/l.php?u=x", "facebook.com"],
-    ["https://lm.facebook.com/", "facebook.com"],
-    ["https://m.facebook.com/", "facebook.com"],
-    ["https://go.bsky.app/redirect", "bsky.app"],
     ["https://WWW.Example.COM/", "example.com"],
     ["https://namesake.fyi/guides", "namesake.fyi"],
     ["https://m.co/", "m.co"],

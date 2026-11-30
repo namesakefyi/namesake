@@ -2,17 +2,13 @@ export const prerender = false;
 
 import { env, waitUntil } from "cloudflare:workers";
 import type { APIRoute } from "astro";
-import { isbot } from "isbot";
+import { UAParser } from "ua-parser-js";
+import { isBot } from "ua-parser-js/bot-detection";
 import {
   type PageView,
   PageViewSchema,
   referrerHost,
 } from "#lib/analytics/pageViewSchema";
-import {
-  deviceOf,
-  engineOf,
-  operatingSystemOf,
-} from "#lib/analytics/userAgent";
 import { todaysSalt, visitorId } from "#lib/analytics/visitor";
 import { isRateLimited } from "#lib/utils/rateLimitByIp";
 import { isAllowedOrigin } from "#lib/utils/requestOrigin";
@@ -21,14 +17,11 @@ const BODY_MAX_LENGTH = 4096;
 
 const status = (code: number) => new Response(null, { status: code });
 
-type Location = { country?: string; regionCode?: string };
-
 export const POST: APIRoute = async ({ request }) => {
   if (!isAllowedOrigin(request)) return status(403);
-  if (await isRateLimited(env.VIEWS_RATE_LIMITER, request)) return status(429);
-
   const userAgent = request.headers.get("User-Agent") ?? "";
-  if (!userAgent || isbot(userAgent)) return status(204);
+  if (!userAgent || isBot(userAgent)) return status(204);
+  if (await isRateLimited(env.VIEWS_RATE_LIMITER, request)) return status(429);
 
   const view = await readPageView(request);
   if (view instanceof Response) return view;
@@ -62,7 +55,7 @@ async function readPageView(request: Request): Promise<PageView | Response> {
   return result.success ? result.data : status(400);
 }
 
-/** Insert a page view with its visitor ID, device labels and location. */
+/** Insert a page view with its visitor ID, browser labels and location. */
 async function recordPageView(
   db: D1Database,
   salts: KVNamespace,
@@ -72,8 +65,10 @@ async function recordPageView(
 ): Promise<void> {
   const ip = request.headers.get("CF-Connecting-IP") ?? "";
   const visitor = await visitorId(await todaysSalt(salts), ip, userAgent);
+  const { device, os, engine } = UAParser(userAgent);
   const { country = null, regionCode = null } =
-    (request as Request & { cf?: Location }).cf ?? {};
+    (request as Request & { cf?: { country?: string; regionCode?: string } })
+      .cf ?? {};
 
   await db
     .prepare(
@@ -84,9 +79,9 @@ async function recordPageView(
       referrerHost(referrer),
       visitor,
       width ?? null,
-      deviceOf(userAgent),
-      operatingSystemOf(userAgent),
-      engineOf(userAgent),
+      device.type ?? "desktop",
+      os.name ?? null,
+      engine.name ?? null,
       country,
       country === "US" ? regionCode : null,
     )

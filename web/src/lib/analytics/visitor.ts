@@ -2,52 +2,24 @@
 // salt, kept in KV until shortly after its day ends.
 
 const VISITOR_ID_LENGTH = 16;
-const DAY_MS = 24 * 60 * 60 * 1000;
-// Covers requests that started just before midnight.
-const SALT_GRACE_MS = 5 * 60 * 1000;
 
 const toHex = (bytes: Uint8Array) =>
   Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
-
-/**
- * Given a date, return its UTC day, the salt's KV key.
- *
- * @example
- * utcDay(new Date("2026-11-29T23:30:00Z"))
- * // "2026-11-29"
- */
-export function utcDay(date: Date): string {
-  return date.toISOString().slice(0, 10);
-}
-
-// Per-isolate cache, so each isolate makes at most one salt a day.
-const remembered = new Map<string, string>();
 
 /** Given the salts namespace, return today's salt, making it on first use. */
 export async function todaysSalt(
   salts: KVNamespace,
   now = new Date(),
 ): Promise<string> {
-  const day = utcDay(now);
-  const known = remembered.get(day) ?? (await salts.get(day));
-  if (known) {
-    remembered.set(day, known);
-    return known;
-  }
+  const day = now.toISOString().slice(0, 10);
+  const known = await salts.get(day);
+  if (known) return known;
 
-  remembered.clear();
   const salt = toHex(crypto.getRandomValues(new Uint8Array(32)));
-  remembered.set(day, salt);
-  const dayEnd = Date.parse(`${day}T00:00:00Z`) + DAY_MS;
-  await salts.put(day, salt, {
-    expiration: Math.ceil((dayEnd + SALT_GRACE_MS) / 1000),
-  });
+  // Five minutes past midnight: KV rejects expirations under a minute away.
+  const expiration = Date.parse(`${day}T00:05:00Z`) / 1000 + 24 * 60 * 60;
+  await salts.put(day, salt, { expiration });
   return salt;
-}
-
-/** Clear the per-isolate cache. For tests. */
-export function forgetSalts(): void {
-  remembered.clear();
 }
 
 /**

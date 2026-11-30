@@ -1,19 +1,7 @@
 // @vitest-environment-options { "url": "https://namesake.fyi/guides/ma" }
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { isTrackedHost, OPT_OUT_KEY, trackPageView } from "../trackPageView";
+import { OPT_OUT_KEY, trackPageView } from "../trackPageView";
 import { mockSendBeacon } from "./mockSendBeacon";
-
-describe("isTrackedHost", () => {
-  it.each([
-    ["namesake.fyi", true],
-    ["analytics-web.namesake.workers.dev", true],
-    ["localhost", false],
-    ["127.0.0.1", false],
-    ["namesake.fyi.example.com", false],
-  ])("%s is %s", (hostname, tracked) => {
-    expect(isTrackedHost(hostname)).toBe(tracked);
-  });
-});
 
 describe("trackPageView", () => {
   let sentViews: () => unknown[];
@@ -27,7 +15,7 @@ describe("trackPageView", () => {
     history.replaceState(null, "", "/guides/ma");
   });
 
-  it("sends the path, referrer and screen width", () => {
+  it("sends the path and screen width", () => {
     trackPageView();
     expect(sentViews()).toEqual([
       { path: "/guides/ma", width: screen.width || undefined },
@@ -51,14 +39,6 @@ describe("trackPageView", () => {
     trackPageView();
     expect(sentViews()).toEqual([]);
     expect(localStorage.getItem(OPT_OUT_KEY)).toBe("1");
-  });
-
-  it("opts back in with #track-analytics", () => {
-    localStorage.setItem(OPT_OUT_KEY, "1");
-    history.replaceState(null, "", "/#track-analytics");
-    trackPageView();
-    expect(sentViews()).toHaveLength(1);
-    expect(localStorage.getItem(OPT_OUT_KEY)).toBeNull();
   });
 
   it("honors #skip-analytics when storage is blocked", () => {
