@@ -21,15 +21,6 @@
 
   > button {
     margin-inline-start: -1px;
-
-    &:first-child {
-      margin-inline-start: 0;
-      border-radius: var(--radius-xs) 0 0 var(--radius-xs);
-    }
-
-    &:last-child {
-      border-radius: 0 var(--radius-xs) var(--radius-xs) 0;
-    }
   }
 }
 
@@ -39,14 +30,26 @@
 
   > button {
     margin-block-start: -1px;
-
-    &:first-child {
-      margin-block-start: 0;
-      border-radius: var(--radius-xs) var(--radius-xs) 0 0;
-    }
-
-    &:last-child {
-      border-radius: 0 0 var(--radius-xs) var(--radius-xs);
-    }
   }
+}
+
+.namesake-toggle-button-group[data-orientation="horizontal"]
+  > button:first-child {
+  margin-inline-start: 0;
+  border-radius: var(--radius-xs) 0 0 var(--radius-xs);
+}
+
+.namesake-toggle-button-group[data-orientation="horizontal"]
+  > button:last-child {
+  border-radius: 0 var(--radius-xs) var(--radius-xs) 0;
+}
+
+.namesake-toggle-button-group[data-orientation="vertical"]
+  > button:first-child {
+  margin-block-start: 0;
+  border-radius: var(--radius-xs) var(--radius-xs) 0 0;
+}
+
+.namesake-toggle-button-group[data-orientation="vertical"] > button:last-child {
+  border-radius: 0 0 var(--radius-xs) var(--radius-xs);
 }
