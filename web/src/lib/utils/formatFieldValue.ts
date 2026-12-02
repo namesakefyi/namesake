@@ -6,6 +6,7 @@ import {
 } from "#constants/fields";
 import type { OptionLabels } from "#lib/forms/questions";
 import { formatCurrency } from "./formatCurrency";
+import { formatLanguage } from "./formatLanguage";
 
 /**
  * Given a field's type and value, return the formatted value for display in
@@ -60,6 +61,7 @@ export function formatFieldValue(
       if (currency) return formatCurrency(Number(value));
 
       if (type === "date") return formatDate(value);
+      if (type === "language") return formatLanguage(value) ?? String(value);
 
       return String(value);
     }

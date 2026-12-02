@@ -93,6 +93,70 @@ describe("MyDataTable", () => {
     expect(screen.getByText("4 responses")).toBeInTheDocument();
   });
 
+  it("keeps related shared fields together instead of in discovery order", async () => {
+    vi.mocked(getAllFields).mockResolvedValueOnce([
+      { field: "oldFirstName", value: "Sylvia" },
+      { field: "residenceStreetAddress", value: "1 Main St" },
+      { field: "residenceStreetAddress2", value: "Apt 2" },
+      { field: "residenceCity", value: "Boston" },
+      { field: "newFirstName", value: "Sylvie" },
+      { field: "mailingStreetAddress", value: "PO Box 1" },
+      { field: "mailingStreetAddress2", value: "Suite 3" },
+      { field: "mailingCity", value: "Worcester" },
+    ] as never);
+
+    const addressStep: Step = {
+      id: "address",
+      title: "Address",
+      questions: [
+        q.address("residence", { address2: true }),
+        q.address("mailing", { address2: true }),
+      ],
+    };
+    const scatteredNameStep: Step = {
+      id: "legal-name",
+      title: "Legal Name",
+      questions: [
+        q.shortText("oldFirstName", { label: "Old first name" }),
+        q.shortText("newFirstName", { label: "New first name" }),
+      ],
+    };
+    const originalFirst = forms.first;
+    const originalSecond = forms.second;
+    forms.first = {
+      title: "Court Order",
+      steps: [scatteredNameStep, addressStep],
+    };
+    forms.second = {
+      title: "Passport",
+      steps: [scatteredNameStep, addressStep],
+    };
+
+    try {
+      render(<MyDataTable />);
+
+      await screen.findByRole("heading", { name: "Common answers" });
+      const shared = getSection("Common answers");
+      const labels = shared
+        .getAllByRole("term")
+        .map((term) => term.textContent?.replace(/[:?]\s*$/, ""));
+
+      expect(labels).toEqual([
+        "New first name",
+        "Old first name",
+        "Residence street address",
+        "Apartment, suite, unit, etc.",
+        "Residence city",
+        "Mailing street address",
+        "Apartment, suite, unit, etc.",
+        "Mailing city",
+      ]);
+    } finally {
+      forms.first = originalFirst;
+      forms.second = originalSecond;
+    }
+  });
+
   it("empties the list after clearing all data", async () => {
     const user = userEvent.setup();
     render(<MyDataTable />);

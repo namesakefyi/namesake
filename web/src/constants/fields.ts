@@ -1,6 +1,7 @@
 import { ALL } from "./all.ts";
 import {
   ADDRESS_FIELDS,
+  ADDRESS_PART_ORDER,
   type AddressFieldName,
   type AddressPart,
   type AddressType,
@@ -67,8 +68,8 @@ const GROUP_FIELDS = Object.fromEntries([
     Object.values(parts).map((name) => [name, text]),
   ),
   ...Object.values(ADDRESS_FIELDS).flatMap((parts) =>
-    Object.entries(parts).map(([part, name]) => [
-      name,
+    ADDRESS_PART_ORDER.filter((part) => part in parts).map((part) => [
+      (parts as Partial<Record<AddressPart, string>>)[part],
       part === "state" ? state : text,
     ]),
   ),

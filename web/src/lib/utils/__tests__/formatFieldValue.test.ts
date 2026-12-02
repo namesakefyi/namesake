@@ -112,6 +112,16 @@ describe("formatFieldValue", () => {
     });
   });
 
+  describe("language fields", () => {
+    it("formats a language code as its full name", () => {
+      expect(formatFieldValue("language", "es")).toBe("Spanish");
+    });
+
+    it("returns undefined for empty value", () => {
+      expect(formatFieldValue("language", "")).toBeUndefined();
+    });
+  });
+
   describe("option labels", () => {
     it("shows the label of the stored value", () => {
       const options = { weekly: "Weekly", monthly: { label: "Monthly" } };

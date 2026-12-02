@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { SHARED_FIELDS } from "#constants/fields";
 import { getAllFields } from "#db/database";
 import { getFormFields, type StepField } from "#lib/forms/getStepFields";
 import {
@@ -27,6 +28,10 @@ interface StoredData {
 }
 
 const emptyData: StoredData = { groups: [], count: 0 };
+
+const sharedFieldOrder = new Map(
+  Object.keys(SHARED_FIELDS).map((id, index) => [id, index]),
+);
 
 const loadForm = async (formId: string) => {
   const [definition, steps] = await Promise.all([
@@ -93,6 +98,12 @@ async function loadStoredData(): Promise<StoredData> {
     const group = groups.size > 1 ? shared : [...groups][0];
     group.rows.push(row);
   }
+
+  shared.rows.sort(
+    (a, b) =>
+      (sharedFieldOrder.get(a.id) ?? Number.POSITIVE_INFINITY) -
+      (sharedFieldOrder.get(b.id) ?? Number.POSITIVE_INFINITY),
+  );
 
   const other: DataGroup = {
     id: "other",
