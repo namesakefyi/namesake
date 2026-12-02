@@ -17,16 +17,16 @@
     "@astrojs/starlight": "0.42.10",
     "@mermaid-js/layout-elk": "^1.0.2",
     "astro": "7.4.13",
-    "astro-mermaid": "^2.2.0",
+    "astro-mermaid": "^2.2.1",
     "astro-og-canvas": "^0.13.3",
     "canvaskit-wasm": "^0.42.0",
-    "mermaid": "^12.3.0",
+    "mermaid": "^12.4.0",
     "sharp": "^0.35.5",
     "starlight-theme-flexoki": "^0.3.0",
     "typescript": "^6.0.3",
-    "wrangler": "^4.166.0"
+    "wrangler": "^4.169.0"
   },
   "devDependencies": {
-    "@types/node": "^26.6.6"
+    "@types/node": "^26.6.11"
   }
 }
