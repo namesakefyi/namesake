@@ -10,7 +10,6 @@ import AuthorBios from "#components/AuthorBios.astro";
 import DonateBanner from "#components/DonateBanner.astro";
 import TableOfContents from "#components/TableOfContents.astro";
 import ProseLayout from "#layouts/ProseLayout.astro";
-import { joinParts } from "#lib/utils/joinParts";
 
 export async function getStaticPaths() {
   const posts = await getCollection("posts");
