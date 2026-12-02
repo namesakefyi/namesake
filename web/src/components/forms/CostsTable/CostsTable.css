@@ -19,10 +19,6 @@
     border-top: 1px solid var(--text-color);
   }
 
-  tbody tr:not(:last-child) td {
-    border-bottom: 1px dotted var(--text-color);
-  }
-
   th:first-child,
   td:first-child {
     padding-inline-end: var(--space-l);
@@ -32,5 +28,9 @@
   th:last-child,
   td:last-child {
     text-align: right;
+  }
+
+  tbody tr:not(:last-child) td {
+    border-bottom: 1px dotted var(--text-color);
   }
 }
