@@ -84,6 +84,8 @@ const GROUP_FIELDS = Object.fromEntries([
  */
 export const SHARED_FIELDS = {
   ...GROUP_FIELDS,
+  isCurrentlyUnhoused: bool,
+  isMailingAddressDifferentFromResidence: bool,
   dateOfBirth: date,
   phoneNumber: phone,
   email: email,
@@ -95,8 +97,6 @@ export const SHARED_FIELDS = {
   otherPronouns: text,
   isOkayToSharePronouns: bool,
   reasonForChangingName: text,
-  isCurrentlyUnhoused: bool,
-  isMailingAddressDifferentFromResidence: bool,
   hasPreviousNameChange: bool,
   previousNameFrom: text,
   previousNameTo: text,
