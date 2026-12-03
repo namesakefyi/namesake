@@ -1,17 +1,19 @@
-import { assign, setup } from "xstate";
+import { assign, emit, setup } from "xstate";
 import type { Step } from "#constants/forms";
+import { createAttemptId } from "./createAttemptId";
 
 export type FormPhase =
   | "title"
   | "filling"
   | "review"
   | "editing"
-  | "submitting"
+  | "downloading"
   | "complete";
 
 export interface FormMachineContext {
   currentStepId: string | null;
   editingStepId: string | null;
+  attemptId?: string | null;
 }
 
 export type FormMachineEvent =
@@ -21,9 +23,21 @@ export type FormMachineEvent =
   | { type: "GOTO_TITLE" }
   | { type: "EDIT_STEP"; stepId: string }
   | { type: "SAVE_EDIT" }
-  | { type: "SUBMIT" }
-  | { type: "SUBMIT_DONE" }
-  | { type: "SUBMIT_ERROR" };
+  | { type: "DOWNLOAD" }
+  | { type: "DOWNLOAD_DONE" }
+  | { type: "DOWNLOAD_ERROR"; details?: string };
+
+export const SCREEN_STEP_IDS = {
+  title: "title",
+  review: "review",
+  complete: "complete",
+} as const;
+
+export type FormMachineEmitted =
+  | { type: "formStarted"; toStepId: string }
+  | { type: "stepChanged"; fromStepId: string | null; toStepId: string | null }
+  | { type: "formDownloaded" }
+  | { type: "downloadFailed"; details?: string };
 
 interface CreateFormMachineOptions {
   id: string;
@@ -37,8 +51,8 @@ export type FormMachine = ReturnType<typeof createFormMachine>;
  *
  * Navigation between steps is driven externally: the caller computes the
  * target step using `findNextStepIndex` / `findPrevStepIndex` and dispatches
- * `GOTO_STEP`, `GOTO_REVIEW`, or `GOTO_TITLE`. This keeps guard evaluation
- * (which depends on live form data) outside the machine.
+ * `GOTO_STEP`, `GOTO_REVIEW`, or `GOTO_TITLE`. This keeps guard
+ * evaluation (which depends on live form data) outside the machine.
  */
 export function createFormMachine({ id, steps }: CreateFormMachineOptions) {
   const firstStepId = steps[0].id;
@@ -47,6 +61,14 @@ export function createFormMachine({ id, steps }: CreateFormMachineOptions) {
     types: {
       context: {} as FormMachineContext,
       events: {} as FormMachineEvent,
+      emitted: {} as FormMachineEmitted,
+      tags: "unsaved" as const,
+    },
+    actions: {
+      setCurrentStep: assign({
+        currentStepId: ({ event }) =>
+          event.type === "GOTO_STEP" ? event.stepId : null,
+      }),
     },
   }).createMachine({
     id,
@@ -54,42 +76,78 @@ export function createFormMachine({ id, steps }: CreateFormMachineOptions) {
     context: {
       currentStepId: null,
       editingStepId: null,
+      attemptId: null,
     },
     states: {
       title: {
         on: {
           START: {
             target: "filling",
-            actions: assign({ currentStepId: firstStepId }),
+            actions: [
+              assign({
+                currentStepId: firstStepId,
+                attemptId: ({ context }) =>
+                  context.attemptId ?? createAttemptId(),
+              }),
+              emit({ type: "formStarted", toStepId: firstStepId }),
+            ],
           },
         },
       },
       filling: {
         on: {
           GOTO_STEP: {
-            actions: assign({
-              currentStepId: ({ event }) => event.stepId,
-            }),
+            actions: [
+              emit(({ context, event }) => ({
+                type: "stepChanged",
+                fromStepId: context.currentStepId,
+                toStepId: event.stepId,
+              })),
+              "setCurrentStep",
+            ],
           },
-          GOTO_REVIEW: "review",
-          GOTO_TITLE: "title",
+          GOTO_REVIEW: {
+            target: "review",
+            actions: emit(({ context }) => ({
+              type: "stepChanged",
+              fromStepId: context.currentStepId,
+              toStepId: SCREEN_STEP_IDS.review,
+            })),
+          },
+          GOTO_TITLE: {
+            target: "title",
+            actions: emit(({ context }) => ({
+              type: "stepChanged",
+              fromStepId: context.currentStepId,
+              toStepId: SCREEN_STEP_IDS.title,
+            })),
+          },
         },
       },
       review: {
         on: {
           EDIT_STEP: {
             target: "editing",
-            actions: assign({
-              editingStepId: ({ event }) =>
-                event.type === "EDIT_STEP" ? event.stepId : null,
-            }),
+            actions: [
+              emit(({ event }) => ({
+                type: "stepChanged",
+                fromStepId: SCREEN_STEP_IDS.review,
+                toStepId: event.stepId,
+              })),
+              assign({ editingStepId: ({ event }) => event.stepId }),
+            ],
           },
-          SUBMIT: "submitting",
+          DOWNLOAD: "downloading",
           GOTO_STEP: {
             target: "filling",
-            actions: assign({
-              currentStepId: ({ event }) => event.stepId,
-            }),
+            actions: [
+              emit(({ event }) => ({
+                type: "stepChanged",
+                fromStepId: SCREEN_STEP_IDS.review,
+                toStepId: event.stepId,
+              })),
+              "setCurrentStep",
+            ],
           },
         },
       },
@@ -97,14 +155,38 @@ export function createFormMachine({ id, steps }: CreateFormMachineOptions) {
         on: {
           SAVE_EDIT: {
             target: "review",
-            actions: assign({ editingStepId: null }),
+            actions: [
+              emit(({ context }) => ({
+                type: "stepChanged",
+                fromStepId: context.editingStepId,
+                toStepId: SCREEN_STEP_IDS.review,
+              })),
+              assign({ editingStepId: null }),
+            ],
           },
         },
       },
-      submitting: {
+      downloading: {
+        tags: "unsaved",
         on: {
-          SUBMIT_DONE: "complete",
-          SUBMIT_ERROR: "review",
+          DOWNLOAD_DONE: {
+            target: "complete",
+            actions: [
+              emit({
+                type: "stepChanged",
+                fromStepId: SCREEN_STEP_IDS.review,
+                toStepId: SCREEN_STEP_IDS.complete,
+              }),
+              emit({ type: "formDownloaded" }),
+            ],
+          },
+          DOWNLOAD_ERROR: {
+            target: "review",
+            actions: emit(({ event }) => ({
+              type: "downloadFailed",
+              details: event.details,
+            })),
+          },
         },
       },
       complete: {

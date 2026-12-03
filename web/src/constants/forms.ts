@@ -2,6 +2,9 @@ import type { Condition, FormData, Question, Text } from "#lib/forms/questions";
 import type { CategoryId } from "./categories";
 import type { PdfDefinition, PdfSchema, PdfValues } from "./pdf";
 
+export const STEP_ID_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+export const STEP_ID_MAX_LENGTH = 100;
+
 export interface Step {
   id: string;
   title: Text;

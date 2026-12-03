@@ -14,39 +14,39 @@
       z-index: 2;
     }
   }
-}
 
-.namesake-toggle-button-group[data-orientation="horizontal"] {
-  flex-direction: row;
+  &[data-orientation="horizontal"] {
+    flex-direction: row;
 
-  > button {
-    margin-inline-start: -1px;
-
-    &:first-child {
-      margin-inline-start: 0;
-      border-radius: var(--radius-xs) 0 0 var(--radius-xs);
-    }
-
-    &:last-child {
-      border-radius: 0 var(--radius-xs) var(--radius-xs) 0;
+    > button {
+      margin-inline-start: -1px;
     }
   }
-}
 
-.namesake-toggle-button-group[data-orientation="vertical"] {
-  flex-direction: column;
-  width: fit-content;
+  &[data-orientation="vertical"] {
+    flex-direction: column;
+    width: fit-content;
 
-  > button {
-    margin-block-start: -1px;
-
-    &:first-child {
-      margin-block-start: 0;
-      border-radius: var(--radius-xs) var(--radius-xs) 0 0;
+    > button {
+      margin-block-start: -1px;
     }
+  }
 
-    &:last-child {
-      border-radius: 0 0 var(--radius-xs) var(--radius-xs);
-    }
+  &[data-orientation="horizontal"] > button:first-child {
+    margin-inline-start: 0;
+    border-radius: var(--radius-xs) 0 0 var(--radius-xs);
+  }
+
+  &[data-orientation="horizontal"] > button:last-child {
+    border-radius: 0 var(--radius-xs) var(--radius-xs) 0;
+  }
+
+  &[data-orientation="vertical"] > button:first-child {
+    margin-block-start: 0;
+    border-radius: var(--radius-xs) var(--radius-xs) 0 0;
+  }
+
+  &[data-orientation="vertical"] > button:last-child {
+    border-radius: 0 0 var(--radius-xs) var(--radius-xs);
   }
 }

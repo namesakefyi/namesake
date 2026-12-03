@@ -255,6 +255,26 @@ describe("useFormState", () => {
   });
 
   describe("persisting complete state", () => {
+    it("doesn't save progress while the download is running", async () => {
+      const singleFlow = [makeStep("only")];
+      const { result } = renderHook(() =>
+        useFormStateWithProgress("download-test", singleFlow, getFormData),
+      );
+      await waitFor(() => expect(result.current.isLoading).toBe(false));
+
+      act(() => {
+        result.current.send({ type: "START" });
+        result.current.send({ type: "GOTO_REVIEW" });
+      });
+      vi.mocked(db.saveFormProgress).mockClear();
+      act(() => {
+        result.current.send({ type: "DOWNLOAD" });
+      });
+
+      expect(result.current.phase).toBe("downloading");
+      expect(db.saveFormProgress).not.toHaveBeenCalled();
+    });
+
     it("persists the complete state so the user returns to the completion page", async () => {
       const singleFlow = [makeStep("only")];
       const m = createFormMachine({ id: "complete-test", steps: singleFlow });
@@ -263,11 +283,10 @@ describe("useFormState", () => {
       actor.start();
       actor.send({ type: "START" });
       actor.send({ type: "GOTO_REVIEW" });
-      actor.send({ type: "SUBMIT" });
-      const submittingSnapshot = actor.getPersistedSnapshot();
+      const reviewSnapshot = actor.getPersistedSnapshot();
       actor.stop();
 
-      vi.mocked(db.getFormProgress).mockResolvedValueOnce(submittingSnapshot);
+      vi.mocked(db.getFormProgress).mockResolvedValueOnce(reviewSnapshot);
 
       const { result } = renderHook(() =>
         useFormStateWithProgress("complete-test", singleFlow, getFormData),
@@ -277,7 +296,8 @@ describe("useFormState", () => {
       vi.mocked(db.saveFormProgress).mockClear();
 
       act(() => {
-        result.current.send({ type: "SUBMIT_DONE" });
+        result.current.send({ type: "DOWNLOAD" });
+        result.current.send({ type: "DOWNLOAD_DONE" });
       });
 
       expect(result.current.phase).toBe("complete");

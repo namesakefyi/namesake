@@ -16,7 +16,7 @@ export interface FormReviewStepProps {
 
 export function FormReviewStep({ steps }: FormReviewStepProps) {
   const { onSubmit, phase, submitError } = useFormStep();
-  const isSubmitting = phase === "submitting";
+  const isSubmitting = phase === "downloading";
 
   const handleSubmit = (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
