@@ -89,14 +89,14 @@ describe("FormReviewTable", () => {
     expect(definitions[1]).toHaveTextContent("Rivera");
   });
 
-  it("shows a 'Missing!' marker for fields with no value", () => {
+  it("shows a 'Missing' marker for fields with no value", () => {
     renderWithValues(<FormReviewTable steps={[nameStep]} />, {
       oldFirstName: "Sylvia",
     });
 
     const definitions = screen.getAllByRole("definition");
     expect(definitions[0]).toHaveTextContent("Sylvia");
-    expect(definitions[1]).toHaveTextContent("Missing!");
+    expect(definitions[1]).toHaveTextContent("Missing");
   });
 
   it("renders a Change button for each step section", () => {
@@ -222,7 +222,7 @@ describe("FormReviewTable", () => {
     expect(
       screen.queryByText(/Apartment, suite, unit/),
     ).not.toBeInTheDocument();
-    expect(screen.queryByText("Missing!")).not.toBeInTheDocument();
+    expect(screen.queryByText("Missing")).not.toBeInTheDocument();
 
     unmount();
     renderWithValues(<FormReviewTable steps={[step]} />, {

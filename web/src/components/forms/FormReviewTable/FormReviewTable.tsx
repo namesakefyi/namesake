@@ -23,7 +23,7 @@ export function FormReviewList({ fields }: FormReviewListProps) {
             {field.value !== undefined ? (
               field.value
             ) : (
-              <span className="form-review-no-response">Missing!</span>
+              <span className="form-review-no-response">Missing</span>
             )}
           </dd>
         </div>

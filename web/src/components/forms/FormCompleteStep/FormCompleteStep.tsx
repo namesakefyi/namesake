@@ -88,7 +88,7 @@ export function FormCompleteStep({
             onClear={handleClear}
           >
             <p>
-              If you are using a public computer, remember to clean up any
+              If you're using a public computer, remember to clean up any
               downloaded files when you are done!
             </p>
           </StoredDataSummary>
