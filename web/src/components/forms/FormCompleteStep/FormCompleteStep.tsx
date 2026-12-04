@@ -1,10 +1,10 @@
 import { RiDownloadLine, RiRestartLine } from "@remixicon/react";
 import { useEffect, useState } from "react";
-import { clearFormProgress } from "#db/database";
+import { clearFormProgress, countFields } from "#db/database";
 import { Button } from "../../common/Button";
 import { Heading } from "../../common/Content/Content";
-import { DeleteFormDataModal } from "../DeleteFormDataModal";
 import { FormFeedback } from "../FormFeedback/FormFeedback";
+import { StoredDataSummary } from "../StoredDataSummary";
 import "./FormCompleteStep.css";
 
 export interface FormCompleteStepProps {
@@ -25,6 +25,22 @@ export function FormCompleteStep({
   headingLevel = 1,
 }: FormCompleteStepProps) {
   const [isDownloading, setIsDownloading] = useState(false);
+  const [responseCount, setResponseCount] = useState<number | null>(null);
+  const [hasCountError, setHasCountError] = useState(false);
+
+  useEffect(() => {
+    countFields()
+      .then(setResponseCount)
+      .catch((error) => {
+        console.error("Failed to fetch response count:", error);
+        setHasCountError(true);
+      });
+  }, []);
+
+  const handleClear = () => {
+    setHasCountError(false);
+    setResponseCount(0);
+  };
 
   useEffect(() => {
     if (inline) return;
@@ -65,7 +81,18 @@ export function FormCompleteStep({
       </header>
       <div className="form-complete-step-content">
         <FormFeedback formId={formId} attemptId={attemptId} />
-        <DeleteFormDataModal />
+        <div className="form-complete-step-data">
+          <StoredDataSummary
+            count={responseCount}
+            hasError={hasCountError}
+            onClear={handleClear}
+          >
+            <p>
+              If you're using a public computer, remember to clean up any
+              downloaded files when you are done!
+            </p>
+          </StoredDataSummary>
+        </div>
         <div className="form-complete-actions">
           <form onSubmit={handleSubmit}>
             <Button

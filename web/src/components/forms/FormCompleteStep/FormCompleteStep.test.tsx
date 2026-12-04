@@ -8,11 +8,13 @@ import {
 
 vi.mock("#db/database", () => ({
   clearFormProgress: vi.fn().mockResolvedValue(undefined),
-  getAllFields: vi.fn().mockResolvedValue([]),
+  countFields: vi.fn().mockResolvedValue(0),
 }));
 
-vi.mock("../DeleteFormDataModal", () => ({
-  DeleteFormDataModal: () => <div data-testid="delete-modal" />,
+vi.mock("../StoredDataSummary", () => ({
+  StoredDataSummary: ({ count }: { count: number | null }) => (
+    <div data-testid="stored-data-summary">{count}</div>
+  ),
 }));
 
 vi.mock("../FormFeedback/FormFeedback", () => ({
@@ -53,9 +55,13 @@ describe("FormCompleteStep", () => {
       ).toBeInTheDocument();
     });
 
-    it("renders the delete data modal", () => {
+    it("renders the stored data summary with the response count", async () => {
+      const { countFields } = await import("#db/database");
+      vi.mocked(countFields).mockResolvedValueOnce(3);
       render(<FormCompleteStep {...defaultProps} />);
-      expect(screen.getByTestId("delete-modal")).toBeInTheDocument();
+      expect(
+        await screen.findByTestId("stored-data-summary"),
+      ).toHaveTextContent("3");
     });
 
     it("renders the form feedback", () => {
@@ -81,6 +87,11 @@ describe("FormCompleteStep", () => {
     it("restores the previous body data-color on unmount", () => {
       const { unmount } = render(<FormCompleteStep {...defaultProps} />);
       unmount();
+      expect(document.body.dataset.color).toBe("white");
+    });
+
+    it("leaves body data-color unchanged when inline", () => {
+      render(<FormCompleteStep {...defaultProps} inline />);
       expect(document.body.dataset.color).toBe("white");
     });
   });

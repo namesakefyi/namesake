@@ -80,6 +80,16 @@ export const ADDRESS_FIELDS = {
 export type AddressType = keyof typeof ADDRESS_FIELDS;
 export type AddressPart = keyof AddressNames;
 
+/** The order an address's parts are asked in. */
+export const ADDRESS_PART_ORDER: readonly AddressPart[] = [
+  "street",
+  "street2",
+  "city",
+  "county",
+  "state",
+  "zip",
+];
+
 /** The field names of an address type's parts, all parts by default. */
 export type AddressFieldName<
   T extends AddressType = AddressType,

@@ -5,7 +5,6 @@
   z-index: 100;
   width: 100vw;
   height: var(--page-height);
-  font-family: system-ui;
   font-size: var(--step--1);
   background: color-mix(in srgb, var(--overlay-background) 80%, transparent);
 

@@ -1,0 +1,13 @@
+---
+import PageHeader from "#components/PageHeader.astro";
+import BaseLayout from "#layouts/BaseLayout.astro";
+import { MyDataTable } from "../components/forms/MyDataTable";
+
+const title = "My Data";
+const description = "Manage the data stored by your browser.";
+---
+
+<BaseLayout {title} {description} color="brown">
+  <PageHeader {title} {description} />
+  <MyDataTable client:only="react" />
+</BaseLayout>

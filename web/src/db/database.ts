@@ -34,14 +34,27 @@ export async function deleteField(field: string): Promise<void> {
   await db.delete(FORM_DATA_STORE, field);
 }
 
-export async function clearAllFields(): Promise<void> {
+export async function clearAllData(): Promise<void> {
   const db = await getDB();
-  await db.clear(FORM_DATA_STORE);
+  const transaction = db.transaction(
+    [FORM_DATA_STORE, FORM_PROGRESS_STORE],
+    "readwrite",
+  );
+  await Promise.all([
+    transaction.objectStore(FORM_DATA_STORE).clear(),
+    transaction.objectStore(FORM_PROGRESS_STORE).clear(),
+    transaction.done,
+  ]);
 }
 
 export async function getAllFields(): Promise<FormFieldRecord[]> {
   const db = await getDB();
   return db.getAll(FORM_DATA_STORE);
+}
+
+export async function countFields(): Promise<number> {
+  const db = await getDB();
+  return db.count(FORM_DATA_STORE);
 }
 
 export async function saveFormProgress(

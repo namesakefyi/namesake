@@ -10,6 +10,7 @@ const pages: Record<string, string> = {
   "/directory": "Directory",
   "/forms": "Forms",
   "/guides": "Guides",
+  "/data": "My Data",
   "/press": "Press",
   "/privacy": "Privacy",
   "/terms": "Terms",

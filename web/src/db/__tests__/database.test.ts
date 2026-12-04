@@ -2,8 +2,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import "fake-indexeddb/auto";
 import { IDBFactory } from "fake-indexeddb";
 import {
-  clearAllFields,
+  clearAllData,
   clearFormProgress,
+  countFields,
   deleteField,
   getAllFields,
   getField,
@@ -21,7 +22,7 @@ describe("IndexedDB Database Operations", () => {
 
   afterEach(async () => {
     // Clean up after each test
-    await clearAllFields();
+    await clearAllData();
   });
 
   describe("DB upgrade", () => {
@@ -146,20 +147,15 @@ describe("IndexedDB Database Operations", () => {
     });
   });
 
-  describe("clearAllFields", () => {
-    it("should clear all fields", async () => {
-      await saveField("field1", "value1");
-      await saveField("field2", "value2");
-      await saveField("field3", "value3");
+  describe("clearAllData", () => {
+    it("clears fields and form progress", async () => {
+      await saveField("firstName", "Sylvia");
+      await saveFormProgress("some-form", { value: "filling" });
 
-      await clearAllFields();
+      await clearAllData();
 
-      const allFields = await getAllFields();
-      expect(allFields).toEqual([]);
-    });
-
-    it("should not throw error when clearing empty database", async () => {
-      await expect(clearAllFields()).resolves.not.toThrow();
+      expect(await countFields()).toBe(0);
+      expect(await getFormProgress("some-form")).toBeUndefined();
     });
   });
 

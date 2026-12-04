@@ -1,6 +1,7 @@
 import { ALL } from "./all.ts";
 import {
   ADDRESS_FIELDS,
+  ADDRESS_PART_ORDER,
   type AddressFieldName,
   type AddressPart,
   type AddressType,
@@ -67,8 +68,8 @@ const GROUP_FIELDS = Object.fromEntries([
     Object.values(parts).map((name) => [name, text]),
   ),
   ...Object.values(ADDRESS_FIELDS).flatMap((parts) =>
-    Object.entries(parts).map(([part, name]) => [
-      name,
+    ADDRESS_PART_ORDER.filter((part) => part in parts).map((part) => [
+      (parts as Partial<Record<AddressPart, string>>)[part],
       part === "state" ? state : text,
     ]),
   ),
@@ -83,6 +84,8 @@ const GROUP_FIELDS = Object.fromEntries([
  */
 export const SHARED_FIELDS = {
   ...GROUP_FIELDS,
+  isCurrentlyUnhoused: bool,
+  isMailingAddressDifferentFromResidence: bool,
   dateOfBirth: date,
   phoneNumber: phone,
   email: email,
@@ -94,8 +97,6 @@ export const SHARED_FIELDS = {
   otherPronouns: text,
   isOkayToSharePronouns: bool,
   reasonForChangingName: text,
-  isCurrentlyUnhoused: bool,
-  isMailingAddressDifferentFromResidence: bool,
   hasPreviousNameChange: bool,
   previousNameFrom: text,
   previousNameTo: text,

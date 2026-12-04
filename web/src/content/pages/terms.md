@@ -5,7 +5,7 @@ annotation: box
 color: brown
 ---
 
-**Last updated: November 23, 2026**
+**Last updated: November 28, 2026**
 
 From everyone at Namesake, thank you for using our services! We build them to help you navigate the legal name and gender marker change process with dignity and ease. Because we don’t know everyone who uses Namesake personally, we have to put in place some Terms of Service to help keep the ship afloat.
 
@@ -30,7 +30,7 @@ If you violate any of the Terms, we may ban your IP address. That’s a broad st
 
 ## Cancellation and Termination
 
-1. Because your application data is stored locally on your device, deletion of data is within your control, not ours. You can delete your local data at any time.
+1. Because your application data is stored locally on your device, deletion of data is within your control, not ours. You can [delete your local data](/data) at any time.
 2. We have the right to refuse any and all current or future use of our Services for any reason at any time. Suspension means you will not be able to access the Services. For more details, see our [Use Restrictions Policy](https://namesake.fyi/abuse).
 3. Verbal, physical, written or other abuse (including threats of abuse or retribution) of a Company employee or officer will result in immediate IP ban.
 

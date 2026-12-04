@@ -2,6 +2,7 @@ import type { ComponentType } from "react";
 import { COUNTRY_OPTIONS } from "#constants/countries";
 import {
   ADDRESS_FIELDS,
+  ADDRESS_PART_ORDER,
   type AddressPart,
   type AddressType,
   type ExtendedAddressType,
@@ -305,14 +306,11 @@ export const q = {
       ...common
     } = (options ?? {}) as AddressOptions<ExtendedAddressType>;
     const names: Partial<Record<AddressPart, string>> = ADDRESS_FIELDS[type];
-    const parts: AddressPart[] = [
-      "street",
-      ...(address2 ? (["street2"] as const) : []),
-      "city",
-      ...(county ? (["county"] as const) : []),
-      "state",
-      "zip",
-    ];
+    const included: Partial<Record<AddressPart, boolean>> = {
+      street2: address2,
+      county,
+    };
+    const parts = ADDRESS_PART_ORDER.filter((part) => included[part] ?? true);
     const writes = parts.flatMap((part) => {
       const id = names[part];
       return id

@@ -1,2 +1,5 @@
-export type { FormReviewTableProps } from "./FormReviewTable";
-export { FormReviewTable } from "./FormReviewTable";
+export type {
+  FormReviewListProps,
+  FormReviewTableProps,
+} from "./FormReviewTable";
+export { FormReviewList, FormReviewTable } from "./FormReviewTable";
