@@ -257,7 +257,7 @@ test("Massachusetts birth certificate", async ({ page }, testInfo) => {
     await expect(page.getByText("Parent 2 last name: Parent")).toBeVisible();
 
     await expect(page.getByText("New first name: Elliot")).toBeVisible();
-    await expect(page.getByText("New middle name: Missing!")).toBeVisible();
+    await expect(page.getByText("New middle name: Missing")).toBeVisible();
     await expect(page.getByText("New last name: Page")).toBeVisible();
 
     await expect(page.getByText("Desired gender marker: X")).toBeVisible();
@@ -278,7 +278,7 @@ test("Massachusetts birth certificate", async ({ page }, testInfo) => {
     await expect(page.getByText("Guardian first name: Uno")).toBeVisible();
     await expect(page.getByText("Guardian last name: Guardian")).toBeVisible();
     await expect(
-      page.getByText("Co-guardian first name: Missing!"),
+      page.getByText("Co-guardian first name: Missing"),
     ).toBeVisible();
   });
 
