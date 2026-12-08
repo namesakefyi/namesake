@@ -7,6 +7,7 @@ const { pathname } = Astro.url;
 const navLinks = [
   { href: "/about", label: "About" },
   { href: siteInfo.urls.guides, label: "Guides" },
+  { href: siteInfo.urls.directory, label: "Directory" },
   { href: siteInfo.urls.blog, label: "Blog" },
   { href: siteInfo.urls.donate, label: "Donate" },
 ];
@@ -65,11 +66,16 @@ const navLinks = [
 
   ul {
     list-style: none;
-    display: flex;
-    flex-wrap: wrap;
+    text-wrap: pretty;
     padding: unset;
     margin: unset;
     margin-inline-start: calc(var(--space-s) * -1);
+    margin-block-end: calc(var(--space-s) * -1);
+
+    li {
+      display: inline-block;
+      margin-block-end: var(--space-s);
+    }
 
     a {
       padding: var(--space-xs) var(--space-s);
