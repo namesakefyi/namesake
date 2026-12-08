@@ -66,11 +66,15 @@ const navLinks = [
 
   ul {
     list-style: none;
-    display: flex;
-    flex-wrap: wrap;
+    /* Inline items so narrow screens wrap into balanced rows, instead of just Donate on one line */
+    text-wrap: balance;
     padding: unset;
     margin: unset;
     margin-inline-start: calc(var(--space-s) * -1);
+
+    li {
+      display: inline-block;
+    }
 
     a {
       padding: var(--space-xs) var(--space-s);
