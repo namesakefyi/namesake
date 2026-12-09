@@ -1,5 +1,3 @@
-import { fillIndigency } from "#content/forms/ma/affidavit-of-indigency/download";
-import { qualifiesForFeeWaiver } from "#content/forms/ma/affidavit-of-indigency/steps";
 import affidavitOfIndigency from "#content/pdfs/ma/affidavit-of-indigency";
 import cjp27 from "#content/pdfs/ma/cjp27-petition-to-change-name-of-adult";
 import cjp34, {
@@ -7,9 +5,11 @@ import cjp34, {
 } from "#content/pdfs/ma/cjp34-cori-and-wms-release-request";
 import { defineDownload } from "#lib/forms/defineForm";
 import { formatDateMMDDYYYY } from "#lib/utils/formatDateMMDDYYYY";
+import { formatFullName } from "#lib/utils/formatFullName";
 import { formatLanguage } from "#lib/utils/formatLanguage";
 import { joinPronouns } from "#lib/utils/joinPronouns";
 import courtOrder from "./index";
+import { qualifiesForFeeWaiver } from "./steps";
 
 const filingFeeAndSurcharge = (courtOrder.costs ?? []).reduce(
   (total, cost) => total + cost.amount,
@@ -80,7 +80,38 @@ export default defineDownload({
       pdf: affidavitOfIndigency,
       when: qualifiesForFeeWaiver,
       fill: (data) => ({
-        ...fillIndigency(data),
+        courtName: undefined,
+        caseNameAndNumber: undefined,
+        applicantName: formatFullName(data, "oldName"),
+        residenceStreetAddress: data.residenceStreetAddress,
+        residenceCity: data.residenceCity,
+        residenceStateAndZip:
+          [data.residenceState, data.residenceZipCode]
+            .filter(Boolean)
+            .join(" ") || undefined,
+
+        // Section A: Public assistance
+        isReceivingPublicAssistance:
+          data.indigencyBasis === "public-assistance",
+        isReceivingTAFDC: data.isReceivingTAFDC,
+        isReceivingMedicaid: data.isReceivingMedicaid,
+        isReceivingEAEDC: data.isReceivingEAEDC,
+        isReceivingSSI: data.isReceivingSSI,
+        isReceivingVeteransBenefits: data.isReceivingVeteransBenefits,
+
+        // Section B: Income at or below poverty level
+        dollarAmount: data.incomeAmount,
+        isUnderPovertyLevel: data.indigencyBasis === "income",
+        perWeek: data.incomePeriod === "weekly",
+        biweekly: data.incomePeriod === "biweekly",
+        perMonth: data.incomePeriod === "monthly",
+        perYear: data.incomePeriod === "yearly",
+        householdSize: data.householdSize,
+        numberOfDependents: data.numberOfDependents,
+        otherHouseholdIncome: data.otherHouseholdIncome,
+
+        // Section C: Unable to pay
+        isUnableToPay: data.indigencyBasis === "unable-to-pay",
         shouldWaiveFilingFeeAndSurcharge: true,
         filingFeeAndSurcharge: String(filingFeeAndSurcharge),
         shouldWaiveFilingFeeAndSurchargeForAppeal: false,
