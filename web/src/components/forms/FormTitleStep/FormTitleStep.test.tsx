@@ -120,6 +120,26 @@ describe("FormTitleStep", () => {
     expect(screen.getByText("Petition (CJD 400)")).toBeInTheDocument();
   });
 
+  it("marks optional PDFs", () => {
+    render(
+      <FormTitleStep
+        {...formTitleStep}
+        pdfs={[
+          { title: "Petition", file: "test-1.pdf" },
+          { title: "Fee Waiver", file: "test-2.pdf", isOptional: true },
+        ]}
+      />,
+      { wrapper: TestWrapper },
+    );
+
+    expect(
+      screen.getByRole("link", { name: "Petition" }).closest("li"),
+    ).toHaveTextContent(/^Petition$/);
+    expect(
+      screen.getByRole("link", { name: "Fee Waiver" }).closest("li"),
+    ).toHaveTextContent("Fee Waiver (Optional)");
+  });
+
   it("renders a download all button when PDFs are present", () => {
     render(
       <FormTitleStep

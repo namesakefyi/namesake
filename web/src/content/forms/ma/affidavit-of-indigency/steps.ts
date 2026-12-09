@@ -1,4 +1,5 @@
 import { defineSteps } from "#lib/forms/defineForm";
+import type { Condition } from "#lib/forms/questions";
 import { q } from "#lib/forms/questions";
 import { USD_FORMAT } from "#lib/utils/formatCurrency";
 import { MTPC_ASSISTANCE_URL, PovertyResult } from "./PovertyResult";
@@ -11,34 +12,17 @@ const amount = (name: string, reviewLabel: string) =>
     formatOptions: USD_FORMAT,
   });
 
-export default defineSteps([
-  {
-    id: "current-name",
-    title: "What is your current legal name?",
-    description:
-      "This name will attach the fee waiver to your name change application.",
-    questions: [q.name("oldName")],
-  },
-  {
-    id: "address",
-    title: "What is your residential address?",
-    questions: [
-      q.checkbox("isCurrentlyUnhoused", {
-        label: "I am currently unhoused or without permanent housing",
-        reviewLabel: "Currently unhoused?",
-      }),
-      q.banner(
-        "We recommend reaching out to the [Massachusetts Transgender Political Coalition](https://www.masstpc.org/homelessness/). MTPC can provide an address to use for your name change application and connect you with housing resources.",
-        { when: (data) => data.isCurrentlyUnhoused === true },
-      ),
-      q.address("residence", {
-        when: (data) => data.isCurrentlyUnhoused !== true,
-      }),
-    ],
-  },
+export const qualifiesForFeeWaiver: Condition = (data) =>
+  data.indigencyBasis === "public-assistance" ||
+  data.indigencyBasis === "income" ||
+  data.indigencyBasis === "unable-to-pay";
+
+export const indigencySteps = defineSteps([
   {
     id: "indigency-basis",
-    title: "Why are you requesting a fee waiver?",
+    title: "Do any of the following cases apply to you?",
+    description:
+      'If so, we will help you file a fee waiver with the court. This is also known as an "Affidavit of Indigency".',
     questions: [
       q.radioGroup("indigencyBasis", {
         reviewLabel: "Reason for indigency",
@@ -51,6 +35,7 @@ export default defineSteps([
           none: "None of the above",
         },
       }),
+      q.costsTable({ when: (data) => data.indigencyBasis === "none" }),
       q.banner(
         `You may be able to get help covering filing fees through the [Massachusetts Transgender Political Coalition's Identity Document Assistance network](${MTPC_ASSISTANCE_URL}).`,
         { when: (data) => data.indigencyBasis === "none" },
@@ -128,9 +113,13 @@ export default defineSteps([
       }),
     ],
   },
+]);
+
+const courtFeesSteps = defineSteps([
   {
     id: "normal-fees",
     title: "Which court fees would you like waived?",
+    when: qualifiesForFeeWaiver,
     description: "Check all that apply. Enter the amount if you know it.",
     questions: [
       q.costsTable(),
@@ -197,9 +186,13 @@ export default defineSteps([
       ),
     ],
   },
+]);
+
+const extraFeesSteps = defineSteps([
   {
     id: "extra-fees",
     title: "Do you need any other costs waived?",
+    when: qualifiesForFeeWaiver,
     description:
       "These are rare for name changes. If none apply, you can skip this step.",
     questions: [
@@ -280,4 +273,34 @@ export default defineSteps([
       ),
     ],
   },
+]);
+
+export default defineSteps([
+  {
+    id: "current-name",
+    title: "What is your current legal name?",
+    description:
+      "This name will attach the fee waiver to your name change application.",
+    questions: [q.name("oldName")],
+  },
+  {
+    id: "address",
+    title: "What is your residential address?",
+    questions: [
+      q.checkbox("isCurrentlyUnhoused", {
+        label: "I am currently unhoused or without permanent housing",
+        reviewLabel: "Currently unhoused?",
+      }),
+      q.banner(
+        "We recommend reaching out to the [Massachusetts Transgender Political Coalition](https://www.masstpc.org/homelessness/). MTPC can provide an address to use for your name change application and connect you with housing resources.",
+        { when: (data) => data.isCurrentlyUnhoused === true },
+      ),
+      q.address("residence", {
+        when: (data) => data.isCurrentlyUnhoused !== true,
+      }),
+    ],
+  },
+  ...indigencySteps,
+  ...courtFeesSteps,
+  ...extraFeesSteps,
 ]);

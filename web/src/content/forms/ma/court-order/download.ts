@@ -1,3 +1,6 @@
+import { fillIndigency } from "#content/forms/ma/affidavit-of-indigency/download";
+import { qualifiesForFeeWaiver } from "#content/forms/ma/affidavit-of-indigency/steps";
+import affidavitOfIndigency from "#content/pdfs/ma/affidavit-of-indigency";
 import cjp27 from "#content/pdfs/ma/cjp27-petition-to-change-name-of-adult";
 import cjp34, {
   fillCjp34,
@@ -6,6 +9,12 @@ import { defineDownload } from "#lib/forms/defineForm";
 import { formatDateMMDDYYYY } from "#lib/utils/formatDateMMDDYYYY";
 import { formatLanguage } from "#lib/utils/formatLanguage";
 import { joinPronouns } from "#lib/utils/joinPronouns";
+import courtOrder from "./index";
+
+const filingFeeAndSurcharge = (courtOrder.costs ?? []).reduce(
+  (total, cost) => total + cost.amount,
+  0,
+);
 
 export default defineDownload({
   title: "Massachusetts Court Order",
@@ -13,6 +22,10 @@ export default defineDownload({
     "Do not sign the Petition to Change Name (CJP 27) until in the presence of a notary.",
     "Review all documents carefully.",
     "File with the Probate and Family Court in your county.",
+    {
+      text: "File the Affidavit of Indigency with your petition to have your court fees waived.",
+      when: qualifiesForFeeWaiver,
+    },
     "Remember to bring a certified copy of your birth certificate and certified copies of any previous name changes.",
   ],
   pdfs: [
@@ -63,5 +76,37 @@ export default defineDownload({
       }),
     },
     { pdf: cjp34, fill: fillCjp34 },
+    {
+      pdf: affidavitOfIndigency,
+      when: qualifiesForFeeWaiver,
+      fill: (data) => ({
+        ...fillIndigency(data),
+        shouldWaiveFilingFeeAndSurcharge: true,
+        filingFeeAndSurcharge: String(filingFeeAndSurcharge),
+        shouldWaiveFilingFeeAndSurchargeForAppeal: false,
+        filingFeeAndSurchargeForAppeal: undefined,
+        shouldWaiveFeesForCourtSummons: false,
+        feesForCourtSummons: undefined,
+        shouldWaiveOtherFeesSection2: false,
+        otherFeesSection2: undefined,
+        otherFeesSection2Details: undefined,
+        applySubstitutionSection2: false,
+        substitutionDetailsSection2: undefined,
+        shouldWaiveExpertServices: false,
+        costOfExpertServices: undefined,
+        expertServicesDetails: undefined,
+        shouldWaiveCostOfTranscription: false,
+        costOfTranscription: undefined,
+        shouldWaiveRecordingOfTrialForAppeal: false,
+        shouldWaiveAppealBond: false,
+        shouldWaiveCostOfWrittenTranscriptPreparation: false,
+        costOfWrittenTranscriptPreparation: undefined,
+        shouldWaiveOtherFeesSection3: false,
+        otherFeesSection3: undefined,
+        otherFeesSection3Details: undefined,
+        applySubstitutionSection3: false,
+        substitutionDetailsSection3: undefined,
+      }),
+    },
   ],
 });

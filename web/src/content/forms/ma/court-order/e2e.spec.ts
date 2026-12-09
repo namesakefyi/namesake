@@ -43,13 +43,16 @@ test("Massachusetts Court Order", async ({ page }, testInfo) => {
 
     expect(accessibilityScanResults.violations).toHaveLength(0);
 
-    await expect(page.getByText("Helps fill out 2 documents")).toBeVisible();
+    await expect(page.getByText("Helps fill out 3 documents")).toBeVisible();
     await expect(
       page.getByText("Petition to Change Name of Adult (CJP-27)"),
     ).toBeVisible();
     await expect(
       page.getByText("Court Activity Record Request Form (CJP-34)"),
     ).toBeVisible();
+    await expect(
+      page.getByRole("listitem").filter({ hasText: /^Affidavit of Indigency/ }),
+    ).toHaveText("Affidavit of Indigency (Optional)");
 
     await expect(page.getByText("Responses are securely stored")).toBeVisible();
 
@@ -291,6 +294,30 @@ test("Massachusetts Court Order", async ({ page }, testInfo) => {
     await page.getByRole("button", { name: "Continue" }).click();
   });
 
+  await test.step("Fee waiver", async () => {
+    await expect(
+      page.getByRole("heading", {
+        name: "Do any of the following cases apply to you?",
+      }),
+    ).toBeVisible();
+    await page.getByText("None of the above").click();
+    await expect(page.getByRole("table")).toBeVisible();
+    await expect(
+      page.getByRole("link", { name: /Identity Document Assistance/ }),
+    ).toBeVisible();
+    await page.getByText("I receive public assistance").click();
+    await expect(page.getByRole("table")).toBeHidden();
+    await page.getByRole("button", { name: "Continue" }).click();
+
+    await expect(
+      page.getByRole("heading", {
+        name: "Which type of public assistance do you receive?",
+      }),
+    ).toBeVisible();
+    await page.getByText("Medicaid (MassHealth)").click();
+    await page.getByRole("button", { name: "Continue" }).click();
+  });
+
   await test.step("Review your information", async () => {
     await expect(
       page.getByRole("heading", { name: "Review your information" }),
@@ -323,6 +350,7 @@ test("Massachusetts Court Order", async ({ page }, testInfo) => {
     ).toBeVisible();
 
     await expect(page.getByText("Other pronouns: zi/zir")).toBeVisible();
+    await expect(page.getByText("Receiving Medicaid? Yes")).toBeVisible();
   });
 
   await test.step("Finish, download, and complete", async () => {

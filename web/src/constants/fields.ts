@@ -54,6 +54,7 @@ const email = fieldDefinition<"email", string>("email");
 const state = fieldDefinition<"state", Uppercase<JurisdictionId>>("state");
 const country = fieldDefinition<"country", string>("country");
 const language = fieldDefinition<"language", string>("language");
+const number = fieldDefinition<"number", string>("number");
 const bool = fieldDefinition<"bool", boolean>("bool");
 const list = fieldDefinition<"list", string[]>("list");
 function oneOf<const V extends string>(...values: V[]) {
@@ -104,6 +105,17 @@ export const SHARED_FIELDS = {
   hasUsedOtherNameOrAlias: bool,
   otherNamesOrAliases: text,
   newGender: oneOf("Female", "Male", "X"),
+  indigencyBasis: oneOf("public-assistance", "income", "unable-to-pay", "none"),
+  isReceivingTAFDC: bool,
+  isReceivingEAEDC: bool,
+  isReceivingVeteransBenefits: bool,
+  isReceivingMedicaid: bool,
+  isReceivingSSI: bool,
+  incomeAmount: number,
+  incomePeriod: oneOf("weekly", "biweekly", "monthly", "yearly"),
+  householdSize: number,
+  numberOfDependents: number,
+  otherHouseholdIncome: number,
 } satisfies Record<string, FieldDefinition>;
 
 type Registry = typeof SHARED_FIELDS;

@@ -17,10 +17,11 @@ const form = {
   description,
   costs,
   stepCount: steps.length,
-  pdfs: download.pdfs.map(({ pdf: { title, code, file } }) => ({
+  pdfs: download.pdfs.map(({ pdf: { title, code, file }, when }) => ({
     title,
     code,
     file,
+    isOptional: when !== undefined,
   })),
 };
 ---

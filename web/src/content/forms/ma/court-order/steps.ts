@@ -1,4 +1,5 @@
 import { NameChangeReasonBanner } from "#components/forms/NameChangeReasonBanner";
+import { indigencySteps } from "#content/forms/ma/affidavit-of-indigency/steps";
 import { defineSteps } from "#lib/forms/defineForm";
 import type { Condition } from "#lib/forms/questions";
 import { q } from "#lib/forms/questions";
@@ -202,4 +203,5 @@ export default defineSteps([
       ),
     ],
   },
+  ...indigencySteps,
 ]);
