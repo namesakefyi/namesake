@@ -1,9 +1,18 @@
 import { NameChangeReasonBanner } from "#components/forms/NameChangeReasonBanner";
+import { PovertyResult } from "#components/forms/PovertyResult";
 import { defineSteps } from "#lib/forms/defineForm";
 import type { Condition } from "#lib/forms/questions";
 import { q } from "#lib/forms/questions";
+import { USD_FORMAT } from "#lib/utils/formatCurrency";
+
+const MTPC_ASSISTANCE_URL = "https://www.masstpc.org/what-we-do/ida-network/";
 
 const isHoused: Condition = (data) => data.isCurrentlyUnhoused !== true;
+
+export const qualifiesForFeeWaiver: Condition = (data) =>
+  data.indigencyBasis === "public-assistance" ||
+  data.indigencyBasis === "income" ||
+  data.indigencyBasis === "unable-to-pay";
 
 export default defineSteps([
   {
@@ -200,6 +209,105 @@ export default defineSteps([
       q.banner(
         "The maiden name is the last name (or family name) of your mother (or guardian) before marriage.",
       ),
+    ],
+  },
+  {
+    id: "indigency-basis",
+    title: "Do any of the following cases apply to you?",
+    description:
+      'If so, we will help you file a fee waiver with the court. This is also known as an "Affidavit of Indigency".',
+    questions: [
+      q.radioGroup("indigencyBasis", {
+        reviewLabel: "Reason for indigency",
+        options: {
+          "public-assistance":
+            "I receive public assistance (TAFDC, EAEDC, Veterans Benefits, Medicaid, or SSI)",
+          income: "My income is at or below the poverty level",
+          "unable-to-pay":
+            "I cannot pay without depriving myself or my dependents of food, shelter, or clothing",
+          none: "None of the above",
+        },
+      }),
+      q.costsTable({ when: (data) => data.indigencyBasis === "none" }),
+      q.banner(
+        `You may be able to get help covering filing fees through the [Massachusetts Transgender Political Coalition's Identity Document Assistance network](${MTPC_ASSISTANCE_URL}).`,
+        { when: (data) => data.indigencyBasis === "none" },
+      ),
+    ],
+  },
+  {
+    id: "public-assistance",
+    title: "Which type of public assistance do you receive?",
+    description: "Check all that apply.",
+    when: (data) => data.indigencyBasis === "public-assistance",
+    questions: [
+      q.checkbox("isReceivingTAFDC", {
+        label: "Transitional Aid to Families with Dependent Children (TAFDC)",
+        reviewLabel: "Receiving TAFDC?",
+      }),
+      q.checkbox("isReceivingEAEDC", {
+        label: "Emergency Aid to Elderly, Disabled or Children (EAEDC)",
+        reviewLabel: "Receiving EAEDC?",
+      }),
+      q.checkbox("isReceivingVeteransBenefits", {
+        label: "Massachusetts Veterans Benefits Programs",
+        reviewLabel: "Receiving veterans benefits?",
+      }),
+      q.checkbox("isReceivingMedicaid", {
+        label: "Medicaid (MassHealth)",
+        reviewLabel: "Receiving Medicaid?",
+      }),
+      q.checkbox("isReceivingSSI", {
+        label: "Supplemental Security Income (SSI)",
+        reviewLabel: "Receiving SSI?",
+      }),
+    ],
+  },
+  {
+    id: "income-poverty",
+    title: "What is your income after taxes?",
+    description:
+      "We'll check whether your income qualifies you for a fee waiver based on the federal poverty level.",
+    when: (data) => data.indigencyBasis === "income",
+    questions: [
+      q.number("incomeAmount", {
+        label: "Income amount",
+        minValue: 0,
+        formatOptions: USD_FORMAT,
+      }),
+      q.radioGroup("incomePeriod", {
+        label: "How often do you receive this income?",
+        reviewLabel: "Income period",
+        options: {
+          weekly: "Weekly",
+          biweekly: "Biweekly (every two weeks)",
+          monthly: "Monthly",
+          yearly: "Yearly",
+        },
+      }),
+      q.number("householdSize", {
+        label: "Total number of people in your household",
+        reviewLabel: "Household size",
+        minValue: 1,
+      }),
+      q.display(PovertyResult, {
+        props: {
+          aboveThresholdMessage: `You may still qualify for a fee waiver if paying court fees would mean going without food, shelter, or clothing. Go back and select **"I cannot pay without depriving myself or my dependents of food, shelter, or clothing"** instead. Alternatively, you can request assistance from the Massachusetts Transgender Political Coalition's [Identity Document Assistance](${MTPC_ASSISTANCE_URL}) network.`,
+        },
+      }),
+      q.number("numberOfDependents", {
+        label: "Number of dependents",
+        minValue: 0,
+      }),
+      q.number("otherHouseholdIncome", {
+        label: "Other household income (optional)",
+        reviewLabel: "Other household income",
+        description:
+          "Any other income available to your household for the same period you entered above",
+        minValue: 0,
+        defaultValue: 0,
+        formatOptions: USD_FORMAT,
+      }),
     ],
   },
 ]);

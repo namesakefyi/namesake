@@ -51,7 +51,9 @@ export interface FormTitleStepProps {
   /** Leave out while the form loads, which disables Start. */
   onStart?: () => void;
   onDownloadBlank: () => Promise<void>;
-  pdfs: readonly Pick<PdfDefinition, "title" | "code" | "file">[];
+  pdfs: readonly (Pick<PdfDefinition, "title" | "code" | "file"> & {
+    isOptional?: boolean;
+  })[];
   totalSteps: number;
   headingLevel?: 1 | 2 | 3;
 }
@@ -131,6 +133,7 @@ export function FormTitleStep({
                       {pdf.title}
                       {pdf.code && ` (${pdf.code})`}
                     </a>
+                    {pdf.isOptional && " (Optional)"}
                   </li>
                 ))}
               </ul>

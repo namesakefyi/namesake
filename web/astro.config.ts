@@ -46,6 +46,8 @@ export default defineConfig({
         `/forms/${formId}`,
       ]),
     ),
+    "/forms/affidavit-of-indigency-ma": "/forms/ma/court-order",
+    "/forms/ma/affidavit-of-indigency": "/forms/ma/court-order",
     // Shortcuts for social media
     "/give26": "https://www.every.org/namesake/f/help-namesake-raise-5000",
   },

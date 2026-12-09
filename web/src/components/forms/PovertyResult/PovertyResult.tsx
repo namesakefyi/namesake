@@ -4,10 +4,8 @@ import { Banner } from "#components/common/Banner";
 import type { PovertyGuideline } from "#lib/utils/fetchPovertyGuideline";
 import { fetchPovertyGuideline } from "#lib/utils/fetchPovertyGuideline";
 import { formatCurrency } from "#lib/utils/formatCurrency";
+import { MarkdownText } from "../FormStep/MarkdownText";
 import "./PovertyResult.css";
-
-export const MTPC_ASSISTANCE_URL =
-  "https://www.masstpc.org/what-we-do/ida-network/";
 
 export const INCOME_MULTIPLIERS: Record<string, number> = {
   weekly: 52,
@@ -25,7 +23,11 @@ export function derivePovertyComparison(
   return "above";
 }
 
-export function PovertyResult() {
+export interface PovertyResultProps {
+  aboveThresholdMessage?: string;
+}
+
+export function PovertyResult({ aboveThresholdMessage }: PovertyResultProps) {
   const [incomeAmount, incomePeriod, rawHouseholdSize] = useWatch({
     name: ["incomeAmount", "incomePeriod", "householdSize"],
   });
@@ -130,24 +132,9 @@ export function PovertyResult() {
           </a>
         </small>
       </div>
-      {isAbove && (
+      {isAbove && aboveThresholdMessage && (
         <Banner variant="warning">
-          You may still qualify for a fee waiver if paying court fees would mean
-          going without food, shelter, or clothing. Go back and select{" "}
-          <strong>
-            "I cannot pay without depriving myself or my dependents of food,
-            shelter, or clothing"
-          </strong>{" "}
-          instead. Alternatively, you can request assistance from the
-          Massachusetts Transgender Political Coalition's{" "}
-          <a
-            href={MTPC_ASSISTANCE_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Identity Document Assistance
-          </a>{" "}
-          network.
+          <MarkdownText text={aboveThresholdMessage} />
         </Banner>
       )}
     </>
