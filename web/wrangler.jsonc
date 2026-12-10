@@ -39,6 +39,11 @@
       "name": "VIEWS_RATE_LIMITER",
       "namespace_id": "1005",
       "simple": { "limit": 300, "period": 60 }
+    },
+    {
+      "name": "LOCATION_RATE_LIMITER",
+      "namespace_id": "1007",
+      "simple": { "limit": 60, "period": 60 }
     }
   ],
   "preview_urls": true,
@@ -68,6 +73,11 @@
         "name": "VIEWS_RATE_LIMITER",
         "namespace_id": "1006",
         "simple": { "limit": 300, "period": 60 }
+      },
+      {
+        "name": "LOCATION_RATE_LIMITER",
+        "namespace_id": "1008",
+        "simple": { "limit": 60, "period": 60 }
       }
     ]
   }
