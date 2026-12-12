@@ -35,3 +35,17 @@
 .expressive-code .frame pre {
   background: var(--sl-color-black);
 }
+
+.pele {
+  --pele-bg: var(--sl-color-bg);
+  --pele-fg: var(--sl-color-text);
+  --pele-muted: var(--sl-color-gray-3);
+  --pele-line: var(--sl-color-gray-2);
+  --pele-surface: var(--sl-color-gray-6);
+  --pele-surface-alt: var(--sl-color-gray-5);
+  --pele-border: var(--sl-color-gray-4);
+  --pele-accent: var(--sl-color-accent);
+  --pele-critical: var(--sl-color-red);
+  --pele-font: var(--sl-font, var(--sl-font-system));
+  --pele-font-mono: var(--sl-font-mono, var(--sl-font-system-mono));
+}
