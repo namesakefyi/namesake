@@ -113,8 +113,8 @@
 
     .react-aria-GridListItem[data-selected]:has(+ [data-selected]),
     .react-aria-GridListItem[data-selected]:has(
-        + .react-aria-DropIndicator + [data-selected]
-      ) {
+      + .react-aria-DropIndicator + [data-selected]
+    ) {
       border-end-start-radius: 0;
       border-end-end-radius: 0;
     }
