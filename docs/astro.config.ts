@@ -1,8 +1,9 @@
 import cloudflare from "@astrojs/cloudflare";
+import { satteri } from "@astrojs/markdown-satteri";
 import starlight from "@astrojs/starlight";
 import { defineConfig } from "astro/config";
-import mermaid from "astro-mermaid";
 import starlightThemeFlexoki from "starlight-theme-flexoki";
+import { mermaid } from "./src/plugins/mermaid";
 
 // https://astro.build/config
 export default defineConfig({
@@ -17,13 +18,12 @@ export default defineConfig({
     port: 5432,
     open: true,
   },
-  integrations: [
-    mermaid({
-      mermaidConfig: {
-        layout: "elk",
-        look: "classic",
-      },
+  markdown: {
+    processor: satteri({
+      mdastPlugins: [mermaid],
     }),
+  },
+  integrations: [
     starlight({
       title: "Namesake",
       description:
