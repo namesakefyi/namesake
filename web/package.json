@@ -54,7 +54,7 @@
     "@maskito/core": "^5.6.1",
     "@remixicon/react": "^4.9.0",
     "@severo_bo/us-atlas-2023": "^4.0.0",
-    "@sveltia/cms": "^5.0.3",
+    "@sveltia/cms": "^5.7.3",
     "@xstate/react": "^6.1.0",
     "astro": "7.4.13",
     "astro-pagefind": "^2.0.1",
