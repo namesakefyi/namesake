@@ -19,7 +19,6 @@ export default defineConfig({
     open: true,
   },
   markdown: {
-    // Add the Mermaid plugin to Astro default Markdown processor.
     processor: satteri({
       mdastPlugins: [mermaid],
     }),
