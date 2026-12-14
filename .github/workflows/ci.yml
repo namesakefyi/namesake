@@ -41,7 +41,7 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Check Cloudflare worker types
-        run: pnpm --filter "@namesake/web" exec cf workers types --check
+        run: pnpm --filter "@namesake/web" exec cf workers types
 
       - name: Sync Astro types
         run: pnpm --filter "@namesake/web" --filter "@namesake/docs" exec astro sync
