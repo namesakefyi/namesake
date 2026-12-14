@@ -23,8 +23,7 @@
     "satteri": "^0.11.7",
     "sharp": "^0.35.6",
     "starlight-theme-flexoki": "^0.3.0",
-    "typescript": "^6.0.3",
-    "wrangler": "^4.171.1"
+    "typescript": "^6.0.3"
   },
   "devDependencies": {
     "@types/node": "^26.6.11",

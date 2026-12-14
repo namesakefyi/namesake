@@ -40,8 +40,8 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Check Wrangler types
-        run: pnpm --filter "@namesake/web" exec wrangler types --check
+      - name: Check Cloudflare worker types
+        run: pnpm --filter "@namesake/web" exec cf workers types --check
 
       - name: Sync Astro types
         run: pnpm --filter "@namesake/web" --filter "@namesake/docs" exec astro sync
