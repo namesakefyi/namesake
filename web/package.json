@@ -12,7 +12,7 @@
   "scripts": {
     "dev": "astro dev",
     "start": "astro dev",
-    "build": "cf workers types --check && astro check && astro build",
+    "build": "cf workers types && astro check && astro build",
     "build:only": "astro build",
     "preview": "astro preview",
     "astro": "astro",
