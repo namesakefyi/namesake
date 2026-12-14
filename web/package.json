@@ -12,11 +12,11 @@
   "scripts": {
     "dev": "astro dev",
     "start": "astro dev",
-    "build": "wrangler types --check && astro check && astro build",
+    "build": "cf workers types --check && astro check && astro build",
     "build:only": "astro build",
     "preview": "astro preview",
     "astro": "astro",
-    "types": "wrangler types",
+    "types": "cf workers types",
     "test": "vitest",
     "test:once": "vitest run",
     "test:debug": "vitest --inspect-brk --no-file-parallelism",
@@ -112,8 +112,7 @@
     "satteri": "^0.11.7",
     "sharp": "^0.35.6",
     "storybook": "^10.6.10",
-    "vitest": "5.1.2",
-    "wrangler": "^4.171.1"
+    "vitest": "5.1.2"
   },
   "homepage": "https://namesake.fyi",
   "bugs": {
