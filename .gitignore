@@ -39,6 +39,7 @@ playwright/.cache/
 
 # cloudflare
 .wrangler/
+.cloudflare
 
 # storybook
 *storybook.log
@@ -52,3 +53,4 @@ schema.json
 
 # lighthouse
 .unlighthouse
+
