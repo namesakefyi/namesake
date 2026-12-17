@@ -1,5 +1,5 @@
 -- Run one query at a time against production, for example:
---   pnpm wrangler d1 execute namesake --remote --command "<query>"
+--   pnpm cf d1 query <DATABASE_ID> --sql "<query>"
 -- Times are UTC. An attempt counts as dropped once it has had no activity
 -- for 14 days, since people can come back to saved progress later.
 

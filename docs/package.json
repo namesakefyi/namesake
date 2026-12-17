@@ -13,20 +13,20 @@
   },
   "dependencies": {
     "@astrojs/check": "^0.9.12",
-    "@astrojs/cloudflare": "14.4.10",
-    "@astrojs/markdown-satteri": "^0.4.10",
-    "@astrojs/starlight": "0.42.10",
-    "astro": "7.4.14",
+    "@astrojs/cloudflare": "15.0.0",
+    "@astrojs/markdown-satteri": "0.5.0",
+    "@astrojs/starlight": "0.43.3",
+    "astro": "7.5.1",
     "astro-og-canvas": "^0.13.3",
     "canvaskit-wasm": "^0.42.0",
     "pele": "^1.13.0",
     "satteri": "^0.11.7",
     "sharp": "^0.35.6",
     "starlight-theme-flexoki": "^0.3.0",
-    "typescript": "^6.0.3",
-    "wrangler": "^4.171.1"
+    "typescript": "^6.0.3"
   },
   "devDependencies": {
-    "@types/node": "^26.6.11"
+    "@types/node": "^26.6.11",
+    "cf": "^1.1.0"
   }
 }
