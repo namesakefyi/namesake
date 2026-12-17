@@ -1,0 +1,55 @@
+---
+import { Tabs } from "@astrojs/starlight/components";
+
+interface Props {
+  label: string;
+  syncKey?: string;
+}
+
+const { label, syncKey } = Astro.props;
+---
+
+<div data-tab-label={label}>
+  <Tabs syncKey={syncKey}><slot /></Tabs>
+</div>
+
+<script>
+  for (const group of document.querySelectorAll<HTMLElement>("[data-tab-label]")) {
+    const list = group.querySelector('[role="tablist"]');
+    const label = group.dataset.tabLabel;
+    if (!list || !label) continue;
+
+    list.setAttribute("aria-label", label);
+    for (const tab of list.querySelectorAll<HTMLAnchorElement>('[role="tab"]')) {
+      tab.setAttribute("aria-controls", tab.hash.slice(1));
+    }
+  }
+</script>
+
+<style is:global>
+  starlight-tabs {
+    container-type: inline-size;
+    margin-block: var(--space-l);
+  }
+
+  starlight-tabs [role="tab"] {
+    flex: 1;
+    justify-content: center;
+    min-height: 44px;
+    padding-inline: var(--space-xs);
+    font-size: var(--step--1);
+    text-decoration: none;
+    outline-offset: -3px;
+  }
+
+  starlight-tabs [role="tab"][aria-selected="true"] {
+    box-shadow: inset 0 -3px currentColor;
+  }
+
+  @container (width < 36rem) {
+    starlight-tabs [role="tablist"] {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+</style>

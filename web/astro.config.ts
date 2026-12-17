@@ -4,6 +4,7 @@ import mdx from "@astrojs/mdx";
 import react from "@astrojs/react";
 import sitemap from "@astrojs/sitemap";
 import { defineConfig, fontProviders } from "astro/config";
+import expressiveCode from "astro-expressive-code";
 import pagefind from "astro-pagefind";
 import browserslist from "browserslist";
 import { browserslistToTargets } from "lightningcss";
@@ -15,6 +16,7 @@ export default defineConfig({
   output: "static",
   adapter: cloudflare({
     imageService: "passthrough",
+    prerenderEnvironment: "node",
   }),
   markdown: {
     processor: satteri({
@@ -23,6 +25,7 @@ export default defineConfig({
   },
   integrations: [
     sitemap({ filter: (page) => !/\/edit\/?$/.test(page) }),
+    expressiveCode(),
     mdx(),
     react(),
     pagefind(),
