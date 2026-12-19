@@ -3,3 +3,10 @@ export const GUIDE_CATEGORY_ORDER = [
   "state-id",
   "birth-certificate",
 ];
+
+export const GENERAL_GUIDE_ORDER = [
+  "getting-started",
+  "email",
+  "passport",
+  "social-security",
+];
