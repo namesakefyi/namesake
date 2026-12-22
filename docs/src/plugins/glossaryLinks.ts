@@ -6,7 +6,7 @@ interface GlossaryTerm {
 }
 
 function getTermPattern(term: string) {
-  const pattern = term.endsWith("y")
+  const pattern = /[^aeiou]y$/i.test(term)
     ? `${RegExp.escape(term.slice(0, -1))}(?:y|ies)`
     : `${RegExp.escape(term)}s?`;
 

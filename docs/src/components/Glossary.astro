@@ -11,7 +11,9 @@ const linkableTerms = terms.filter(
 );
 
 function renderDefinition(definition: string, slug: string) {
-  return markdownToHtml(definition, {
+  const markdown = definition.replace(/See also: .+$/, "_$&_");
+
+  return markdownToHtml(markdown, {
     mdastPlugins: [glossaryLinks(linkableTerms, slug)],
   }).html;
 }
