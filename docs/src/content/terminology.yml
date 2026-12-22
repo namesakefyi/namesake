@@ -27,7 +27,8 @@ court order: "A decision issued by a court. On Namesake, this usually means the 
 court petition: The petition filed with a court to request a legal name change. If approved, it results in a court order.
 CSS: "Cascading Style Sheets. The language used to control how web pages look, including colors, fonts, and layout. See also: HTML, JavaScript."
 decree: 'A court''s formal decision. In Massachusetts, an approved name change results in a "Decree of Change of Name". See also: court order.'
-deploy: To publish a new version of a website or app so people can use it. Namesake is deployed to Cloudflare.
+deploy: "To publish a new version of a website or app so people can use it. Namesake is deployed to Cloudflare. See also: deploy preview."
+deploy preview: "A temporary copy of a website which shows the changes in a pull request before they are merged. Cloudflare posts a link to it in the pull request. See also: deploy."
 development server: "A program which runs a private copy of a website on your own computer so you can preview changes. See [how to start one](/guides/setup). See also: deploy, localhost."
 directory: Namesake's [list of organizations](https://namesake.fyi/directory) which support trans people with name changes and related services.
 Discord: The chat app where Namesake's community and contributors talk. [Join the server](https://namesake.fyi/chat).
@@ -89,7 +90,7 @@ primary source: "Information which comes directly from the agency or court respo
 pro se: 'Representing yourself in court without an attorney. Latin for "on one''s own behalf". See also: petitioner.'
 probate court: "A court which handles matters such as wills, estates, and guardianship. In some states, it also handles name changes. See also: court petition."
 publication requirement: A rule in some places that a name change must be announced in a newspaper. Some courts will waive it on request.
-pull request: "A proposed set of changes to a project on GitHub. Others can review and comment on the changes before they are merged. See also: branch, fork, LGTM, merge."
+pull request: "A proposed set of changes to a project on GitHub. Others can review and comment on the changes before they are merged. See also: branch, deploy preview, fork, LGTM, merge."
 React: "A JavaScript [library](https://react.dev) for building interactive components. Namesake uses it for its forms. See also: React Aria."
 React Aria: "A [library](https://react-aria.adobe.com) of accessible React components made by Adobe. Namesake uses it for buttons, form fields, and other interactive elements. See also: accessibility."
 REAL ID: "A driver's license or state ID which meets federal security standards, and is accepted for purposes such as boarding domestic flights. See also: DMV, identity document, RMV."
