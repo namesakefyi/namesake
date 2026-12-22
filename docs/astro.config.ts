@@ -58,7 +58,10 @@ export default defineConfig({
         },
         {
           label: "Understanding",
-          items: [{ autogenerate: { directory: "understanding" } }],
+          items: [
+            { autogenerate: { directory: "understanding" } },
+            "understanding/glossary",
+          ],
         },
       ],
       editLink: {
