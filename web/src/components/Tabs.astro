@@ -1,0 +1,187 @@
+---
+interface Props {
+  label: string;
+  syncKey?: string;
+}
+
+const { label, syncKey } = Astro.props;
+---
+
+<div class="guide-tabs" data-sync-key={syncKey}>
+  <div role="tablist" aria-label={label}></div>
+  <slot />
+</div>
+
+<script>
+  type UpdateTab = (label: string) => void;
+
+  const tabGroups = document.querySelectorAll<HTMLElement>(".guide-tabs");
+  const focusableSelector = "a[href], button, input, select, textarea, summary";
+  const syncedTabs = new Map<string, UpdateTab[]>();
+
+  for (const [groupIndex, group] of tabGroups.entries()) {
+    const tabList = group.querySelector<HTMLElement>('[role="tablist"]');
+    const tabs = [
+      ...group.querySelectorAll<HTMLButtonElement>(':scope > [role="tab"]'),
+    ];
+    const panels = group.querySelectorAll<HTMLElement>(
+      ':scope > [role="tabpanel"]',
+    );
+    if (!tabList || !tabs.length) continue;
+
+    function showTab(label: string) {
+      const selected = tabs.find((tab) => tab.textContent === label);
+      if (!selected) return;
+
+      tabs.forEach((tab, index) => {
+        const active = tab === selected;
+        tab.ariaSelected = String(active);
+        tab.tabIndex = active ? 0 : -1;
+        panels[index].hidden = !active;
+      });
+
+      tabList?.scrollTo({
+        left:
+          selected.offsetLeft -
+          (tabList.clientWidth - selected.offsetWidth) / 2,
+        behavior: "instant",
+      });
+    }
+
+    function updateFade() {
+      if (!tabList) return;
+      const { clientWidth, scrollLeft, scrollWidth } = tabList;
+      const scrollRight = scrollWidth - clientWidth - scrollLeft;
+      tabList.style.setProperty("--scroll-left", `${scrollLeft}px`);
+      tabList.style.setProperty("--scroll-right", `${scrollRight}px`);
+    }
+
+    const resizeObserver = new ResizeObserver(updateFade);
+    resizeObserver.observe(tabList);
+    tabList.addEventListener("scroll", updateFade, { passive: true });
+
+    for (const tab of tabs) {
+      tab.hidden = false;
+      tabList.appendChild(tab);
+      resizeObserver.observe(tab);
+    }
+
+    const { syncKey } = group.dataset;
+    const storageKey = `namesake-synced-tabs__${syncKey}`;
+    const updateTabs = syncKey ? (syncedTabs.get(syncKey) ?? []) : [];
+    updateTabs.push(showTab);
+    showTab(tabs[0].textContent);
+
+    if (syncKey) {
+      syncedTabs.set(syncKey, updateTabs);
+      try {
+        const savedLabel = localStorage.getItem(storageKey);
+        if (savedLabel) showTab(savedLabel);
+      } catch {}
+    }
+
+    tabs.forEach((tab, index) => {
+      const panel = panels[index];
+      tab.id = `tab-${groupIndex}-${index}`;
+      panel.id = `tab-panel-${groupIndex}-${index}`;
+      tab.setAttribute("aria-controls", panel.id);
+      panel.setAttribute("aria-labelledby", tab.id);
+      if (!panel.querySelector(focusableSelector)) panel.tabIndex = 0;
+
+      tab.addEventListener("click", () => {
+        const top = group.getBoundingClientRect().top;
+        for (const updateTab of updateTabs) updateTab(tab.textContent);
+        if (syncKey) {
+          try {
+            localStorage.setItem(storageKey, tab.textContent);
+          } catch {}
+        }
+        window.scrollBy({
+          top: group.getBoundingClientRect().top - top,
+          behavior: "instant",
+        });
+        tab.focus();
+      });
+
+      tab.addEventListener("keydown", (event) => {
+        let nextTab: HTMLButtonElement | undefined;
+
+        if (event.key === "ArrowLeft") {
+          nextTab = tabs.at(index - 1);
+        } else if (event.key === "ArrowRight") {
+          nextTab = tabs[index + 1] ?? tabs[0];
+        } else if (event.key === "Home") {
+          nextTab = tabs[0];
+        } else if (event.key === "End") {
+          nextTab = tabs.at(-1);
+        }
+
+        if (!nextTab) return;
+
+        event.preventDefault();
+        nextTab.click();
+      });
+    });
+  }
+</script>
+
+<style is:global>
+  .guide-tabs {
+    margin-block: var(--space-l);
+  }
+
+  @media (scripting: enabled) {
+    .guide-tabs > [role="tablist"]:empty ~ [role="tabpanel"] {
+      display: none;
+    }
+  }
+
+  .guide-tabs [role="tablist"] {
+    position: relative;
+    display: flex;
+    overflow-x: auto;
+    scrollbar-width: none;
+    border-bottom: 1px solid var(--border-color);
+    mask:
+      linear-gradient(#000 0 0) bottom / 100% 1px no-repeat,
+      linear-gradient(
+        to right,
+        transparent,
+        #000 clamp(0px, var(--scroll-left, 0px), 4rem),
+        #000 calc(100% - clamp(0px, var(--scroll-right, 0px), 4rem)),
+        transparent
+      ) top / 100% 100% no-repeat;
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
+
+    @media (prefers-contrast: more), (forced-colors: active) {
+      scrollbar-width: thin;
+      mask: none;
+    }
+  }
+
+  .guide-tabs [role="tab"] {
+    flex-shrink: 0;
+    min-height: 44px;
+    padding-inline: var(--space-s);
+    font-size: var(--step--1);
+    color: var(--text-color);
+    white-space: nowrap;
+    cursor: pointer;
+    background: none;
+    border: 0;
+    outline-offset: -3px;
+  }
+
+  .guide-tabs [role="tab"][aria-selected="true"] {
+    font-weight: var(--weight-bold);
+    box-shadow: inset 0 -3px currentColor;
+  }
+
+  .guide-tabs > [role="tabpanel"]:focus-visible {
+    outline: 3px solid var(--focus-ring-color);
+    outline-offset: 2px;
+  }
+</style>
