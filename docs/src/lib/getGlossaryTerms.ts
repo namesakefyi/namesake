@@ -7,7 +7,10 @@ export async function getGlossaryTerms() {
     .map(({ id: term, data: definition }) => ({
       term,
       definition,
-      slug: term.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "-"),
+      slug: term
+        .toLowerCase()
+        .replace(/[^\p{L}\p{N}]+/gu, "-")
+        .replace(/^-|-$/g, ""),
     }))
     .sort((first, second) => first.term.localeCompare(second.term, "en"));
 }
