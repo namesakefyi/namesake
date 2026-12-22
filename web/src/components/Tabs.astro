@@ -39,6 +39,31 @@ const { label, syncKey } = Astro.props;
         tab.tabIndex = active ? 0 : -1;
         panels[index].hidden = !active;
       });
+
+      tabList?.scrollTo({
+        left:
+          selected.offsetLeft -
+          (tabList.clientWidth - selected.offsetWidth) / 2,
+        behavior: "instant",
+      });
+    }
+
+    function updateFade() {
+      if (!tabList) return;
+      const { clientWidth, scrollLeft, scrollWidth } = tabList;
+      const scrollRight = scrollWidth - clientWidth - scrollLeft;
+      tabList.style.setProperty("--scroll-left", `${scrollLeft}px`);
+      tabList.style.setProperty("--scroll-right", `${scrollRight}px`);
+    }
+
+    const resizeObserver = new ResizeObserver(updateFade);
+    resizeObserver.observe(tabList);
+    tabList.addEventListener("scroll", updateFade, { passive: true });
+
+    for (const tab of tabs) {
+      tab.hidden = false;
+      tabList.appendChild(tab);
+      resizeObserver.observe(tab);
     }
 
     const { syncKey } = group.dataset;
@@ -57,13 +82,11 @@ const { label, syncKey } = Astro.props;
 
     tabs.forEach((tab, index) => {
       const panel = panels[index];
-      tab.hidden = false;
       tab.id = `tab-${groupIndex}-${index}`;
       panel.id = `tab-panel-${groupIndex}-${index}`;
       tab.setAttribute("aria-controls", panel.id);
       panel.setAttribute("aria-labelledby", tab.id);
       if (!panel.querySelector(focusableSelector)) panel.tabIndex = 0;
-      tabList.appendChild(tab);
 
       tab.addEventListener("click", () => {
         const top = group.getBoundingClientRect().top;
@@ -104,7 +127,6 @@ const { label, syncKey } = Astro.props;
 
 <style is:global>
   .guide-tabs {
-    container-type: inline-size;
     margin-block: var(--space-l);
   }
 
@@ -115,16 +137,38 @@ const { label, syncKey } = Astro.props;
   }
 
   .guide-tabs [role="tablist"] {
+    position: relative;
     display: flex;
+    overflow-x: auto;
+    scrollbar-width: none;
     border-bottom: 1px solid var(--border-color);
+    mask:
+      linear-gradient(#000 0 0) bottom / 100% 1px no-repeat,
+      linear-gradient(
+        to right,
+        transparent,
+        #000 clamp(0px, var(--scroll-left, 0px), 4rem),
+        #000 calc(100% - clamp(0px, var(--scroll-right, 0px), 4rem)),
+        transparent
+      ) top / 100% 100% no-repeat;
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
+
+    @media (prefers-contrast: more), (forced-colors: active) {
+      scrollbar-width: thin;
+      mask: none;
+    }
   }
 
   .guide-tabs [role="tab"] {
-    flex: 1;
+    flex-shrink: 0;
     min-height: 44px;
-    padding-inline: var(--space-xs);
+    padding-inline: var(--space-s);
     font-size: var(--step--1);
     color: var(--text-color);
+    white-space: nowrap;
     cursor: pointer;
     background: none;
     border: 0;
@@ -139,12 +183,5 @@ const { label, syncKey } = Astro.props;
   .guide-tabs > [role="tabpanel"]:focus-visible {
     outline: 3px solid var(--focus-ring-color);
     outline-offset: 2px;
-  }
-
-  @container (width < 36rem) {
-    .guide-tabs [role="tablist"] {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-    }
   }
 </style>
