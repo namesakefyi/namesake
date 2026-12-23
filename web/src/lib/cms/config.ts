@@ -152,6 +152,20 @@ export const cmsConfig: CmsConfig = {
           allow_language_selection: false,
           output_code_only: true,
         },
+        {
+          name: "references",
+          label: "References",
+          label_singular: "Reference",
+          widget: "list",
+          required: false,
+          collapsed: "auto",
+          summary: "{{fields.title}}",
+          fields: [
+            { name: "author", label: "Author or organization" },
+            { name: "title", label: "Page title" },
+            { name: "url", label: "URL", type: "url" },
+          ],
+        },
       ],
     },
     {

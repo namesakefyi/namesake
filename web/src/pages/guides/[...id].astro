@@ -17,6 +17,11 @@ export async function getStaticPaths() {
 
 const { guide } = Astro.props;
 const { Content, headings, remarkPluginFrontmatter } = await render(guide);
+const { references } = guide.data;
+if (references?.length) {
+  headings.push({ depth: 2, slug: "references", text: "References" });
+}
+
 const jurisdiction = guide.data.jurisdiction
   ? await getEntry(guide.data.jurisdiction)
   : null;
@@ -47,6 +52,23 @@ const title = formatTitleWithJurisdiction(
   <TableOfContents headings={headings} slot="toc" />
   {guide.data.stub && <StubBanner />}
   <Content />
+  {
+    references?.length ? (
+      <>
+        <h2 id="references">References</h2>
+        <details>
+          <summary>View sources</summary>
+          <ul>
+            {references.map(({ author, title, url }) => (
+              <li>
+                {author}. <a href={url}>{title}</a>
+              </li>
+            ))}
+          </ul>
+        </details>
+      </>
+    ) : null
+  }
   <GuideFooter
     entryId={guide.id}
     filePath={guide.filePath}
