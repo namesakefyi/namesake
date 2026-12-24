@@ -14,5 +14,5 @@ export const formatLanguage = (code?: string, native?: boolean) => {
   if (!code) {
     return undefined;
   }
-  return native ? languageNameMap[code].native : languageNameMap[code].name;
+  return native ? languageNameMap[code]?.native : languageNameMap[code]?.name;
 };

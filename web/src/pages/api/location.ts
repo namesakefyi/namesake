@@ -2,8 +2,9 @@ export const prerender = false;
 
 import { env } from "cloudflare:workers";
 import type { APIRoute } from "astro";
+import { isRateLimited } from "#lib/utils/rateLimitByIp";
 
-export const GET: APIRoute = async ({ url }) => {
+export const GET: APIRoute = async ({ url, request }) => {
   const text = url.searchParams.get("text");
   if (!text) {
     return Response.json(
@@ -13,6 +14,10 @@ export const GET: APIRoute = async ({ url }) => {
         headers: { "content-type": "application/json" },
       },
     );
+  }
+
+  if (await isRateLimited(env.LOCATION_RATE_LIMITER, request)) {
+    return Response.json({ error: "Too many requests" }, { status: 429 });
   }
 
   const geoapifyApiKey = env?.GEOAPIFY_API_KEY as string | undefined;

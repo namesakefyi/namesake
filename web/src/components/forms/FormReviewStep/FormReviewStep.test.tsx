@@ -13,7 +13,7 @@ function TestWrapper({
   onSubmit = vi.fn(),
 }: {
   children: React.ReactNode;
-  phase?: "review" | "submitting";
+  phase?: "review" | "downloading";
   submitError?: string | null;
   onSubmit?: (event: React.SubmitEvent<HTMLFormElement>) => void;
 }) {
@@ -102,7 +102,7 @@ describe("FormReviewStep", () => {
   it("shows pending state on submit button when submitting", () => {
     render(<FormReviewStep steps={[]} />, {
       wrapper: ({ children }) => (
-        <TestWrapper phase="submitting">{children}</TestWrapper>
+        <TestWrapper phase="downloading">{children}</TestWrapper>
       ),
     });
 
@@ -115,7 +115,7 @@ describe("FormReviewStep", () => {
   it("sets aria-busy on the form when submitting", () => {
     render(<FormReviewStep steps={[]} />, {
       wrapper: ({ children }) => (
-        <TestWrapper phase="submitting">{children}</TestWrapper>
+        <TestWrapper phase="downloading">{children}</TestWrapper>
       ),
     });
 
@@ -126,7 +126,7 @@ describe("FormReviewStep", () => {
   it("makes review content inert when submitting", () => {
     render(<FormReviewStep steps={[]} />, {
       wrapper: ({ children }) => (
-        <TestWrapper phase="submitting">{children}</TestWrapper>
+        <TestWrapper phase="downloading">{children}</TestWrapper>
       ),
     });
 

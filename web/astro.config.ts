@@ -8,6 +8,7 @@ import pagefind from "astro-pagefind";
 import browserslist from "browserslist";
 import { browserslistToTargets } from "lightningcss";
 import { satteriModifiedTime } from "./scripts/satteri-modified-time.mjs";
+import { RENAMED_FORM_IDS } from "./src/constants/renamedFormIds";
 
 export default defineConfig({
   site: "https://namesake.fyi",
@@ -23,8 +24,7 @@ export default defineConfig({
   integrations: [
     sitemap({ filter: (page) => !/\/edit\/?$/.test(page) }),
     mdx(),
-    // Fast Refresh breaks CMS previews, which use the CMS's React.
-    react({ exclude: [/\/src\/lib\/cms\//] }),
+    react(),
     pagefind(),
   ],
   prefetch: true,
@@ -40,6 +40,16 @@ export default defineConfig({
     "/guides/court-order-ma": "/guides/ma/court-order",
     "/guides/state-id-ma": "/guides/ma/state-id",
     "/guides/court-order-ri": "/guides/ri/court-order",
+    ...Object.fromEntries(
+      Object.entries(RENAMED_FORM_IDS).map(([oldId, formId]) => [
+        `/forms/${oldId}`,
+        `/forms/${formId}`,
+      ]),
+    ),
+    "/forms/affidavit-of-indigency-ma": "/forms/ma/court-order",
+    "/forms/ma/affidavit-of-indigency": "/forms/ma/court-order",
+    // Shortcuts for social media
+    "/give26": "https://www.every.org/namesake/f/help-namesake-raise-5000",
   },
   fonts: [
     {
@@ -101,7 +111,11 @@ export default defineConfig({
       // Prevent Vite attempting to fetch FormContainer.css
       // during form downloads. Downloads were previously
       // failing on 1st try due to how Vite bundles code.
-      cssCodeSplit: false,
+      rolldownOptions: {
+        experimental: {
+          chunkOptimization: { avoidRedundantChunkLoads: false },
+        },
+      },
     },
   },
 });

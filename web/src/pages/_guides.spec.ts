@@ -5,7 +5,7 @@ test.describe("guides", () => {
     await page.goto("/guides/ma/court-order");
 
     await expect(
-      page.getByText("Helps fill out 2 documents").first(),
+      page.getByText("Helps fill out 3 documents").first(),
     ).toBeVisible();
     await expect(
       page.getByText("Petition to Change Name of Adult (CJP-27)"),

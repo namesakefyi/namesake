@@ -86,14 +86,12 @@ describe("FormTitleStep", () => {
         {...formTitleStep}
         pdfs={[
           {
-            pdfId: "pdf-1" as any,
             title: "Petition for Name Change",
-            pdfPath: "test-1.pdf",
+            file: "test-1.pdf",
           },
           {
-            pdfId: "pdf-2" as any,
             title: "Civil Cover Sheet",
-            pdfPath: "test-2.pdf",
+            file: "test-2.pdf",
           },
         ]}
       />,
@@ -110,10 +108,9 @@ describe("FormTitleStep", () => {
         {...formTitleStep}
         pdfs={[
           {
-            pdfId: "pdf-1" as any,
             title: "Petition",
             code: "CJD 400",
-            pdfPath: "test-1.pdf",
+            file: "test-1.pdf",
           },
         ]}
       />,
@@ -123,13 +120,31 @@ describe("FormTitleStep", () => {
     expect(screen.getByText("Petition (CJD 400)")).toBeInTheDocument();
   });
 
-  it("renders a download all button when PDFs are present", () => {
+  it("marks optional PDFs", () => {
     render(
       <FormTitleStep
         {...formTitleStep}
         pdfs={[
-          { pdfId: "pdf-1" as any, title: "Petition", pdfPath: "test-1.pdf" },
+          { title: "Petition", file: "test-1.pdf" },
+          { title: "Fee Waiver", file: "test-2.pdf", isOptional: true },
         ]}
+      />,
+      { wrapper: TestWrapper },
+    );
+
+    expect(
+      screen.getByRole("link", { name: "Petition" }).closest("li"),
+    ).toHaveTextContent(/^Petition$/);
+    expect(
+      screen.getByRole("link", { name: "Fee Waiver" }).closest("li"),
+    ).toHaveTextContent("Fee Waiver (Optional)");
+  });
+
+  it("renders a download all button when PDFs are present", () => {
+    render(
+      <FormTitleStep
+        {...formTitleStep}
+        pdfs={[{ title: "Petition", file: "test-1.pdf" }]}
       />,
       { wrapper: TestWrapper },
     );
@@ -157,9 +172,7 @@ describe("FormTitleStep", () => {
       <FormTitleStep
         {...formTitleStep}
         onDownloadBlank={onDownloadBlank}
-        pdfs={[
-          { pdfId: "pdf-1" as any, title: "Petition", pdfPath: "test-1.pdf" },
-        ]}
+        pdfs={[{ title: "Petition", file: "test-1.pdf" }]}
       />,
       { wrapper: TestWrapper },
     );
@@ -186,9 +199,7 @@ describe("FormTitleStep", () => {
       <FormTitleStep
         {...formTitleStep}
         onDownloadBlank={onDownloadBlank}
-        pdfs={[
-          { pdfId: "pdf-1" as any, title: "Petition", pdfPath: "test-1.pdf" },
-        ]}
+        pdfs={[{ title: "Petition", file: "test-1.pdf" }]}
       />,
       { wrapper: TestWrapper },
     );
@@ -218,9 +229,7 @@ describe("FormTitleStep", () => {
       <FormTitleStep
         {...formTitleStep}
         onDownloadBlank={onDownloadBlank}
-        pdfs={[
-          { pdfId: "pdf-1" as any, title: "Petition", pdfPath: "test-1.pdf" },
-        ]}
+        pdfs={[{ title: "Petition", file: "test-1.pdf" }]}
       />,
       { wrapper: TestWrapper },
     );

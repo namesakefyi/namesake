@@ -26,7 +26,6 @@
   height: calc(100dvh + 200px);
   padding: 100px 0;
   margin-left: auto;
-  font-family: system-ui;
   font-size: var(--step--1);
   outline: none;
   background: var(--overlay-background);

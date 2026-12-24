@@ -1,0 +1,36 @@
+---
+import { markdownToHtml } from "satteri";
+import { getGlossaryTerms } from "../lib/getGlossaryTerms";
+import { glossaryLinks } from "../plugins/glossaryLinks";
+
+const EXCLUDED_FROM_LINKING = ["Namesake", "issue"];
+
+const terms = await getGlossaryTerms();
+const linkableTerms = terms.filter(
+  ({ term }) => !EXCLUDED_FROM_LINKING.includes(term),
+);
+
+function renderDefinition(definition: string, slug: string) {
+  const markdown = definition.replace(/See also: .+$/, "_$&_");
+
+  return markdownToHtml(markdown, {
+    mdastPlugins: [glossaryLinks(linkableTerms, slug)],
+  }).html;
+}
+---
+
+<dl>
+  {terms.map(({ term, definition, slug }) => (
+    <>
+      <dt id={slug}>{term}</dt>
+      <dd set:html={renderDefinition(definition, slug)} />
+    </>
+  ))}
+</dl>
+
+<style>
+  dt {
+    color: var(--sl-color-white);
+    font-weight: 600;
+  }
+</style>
