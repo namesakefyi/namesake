@@ -1,7 +1,11 @@
 ---
 import { getCollection, getEntry, render } from "astro:content";
 import type { BreadcrumbItem } from "#components/Breadcrumbs.astro";
+import Costs from "#components/Costs.astro";
+import FormContainer from "#components/forms/FormContainer/FormContainer.astro";
 import GuideFooter from "#components/GuideFooter.astro";
+import MapEmbed from "#components/MapEmbed.astro";
+import Snippet from "#components/Snippet.astro";
 import StubBanner from "#components/StubBanner.astro";
 import TableOfContents from "#components/TableOfContents.astro";
 import ProseLayout from "#layouts/ProseLayout.astro";
@@ -46,7 +50,7 @@ const title = formatTitleWithJurisdiction(
 >
   <TableOfContents headings={headings} slot="toc" />
   {guide.data.stub && <StubBanner />}
-  <Content />
+  <Content components={{ Costs, FormContainer, MapEmbed, Snippet }} />
   <GuideFooter
     entryId={guide.id}
     filePath={guide.filePath}

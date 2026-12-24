@@ -1,0 +1,18 @@
+---
+import { getEntry, render } from "astro:content";
+
+interface Props {
+  id: string;
+}
+
+const { id } = Astro.props;
+const snippet = await getEntry("snippets", id);
+
+if (!snippet) {
+  throw new Error(`Snippet "${id}" not found in src/content/snippets`);
+}
+
+const { Content } = await render(snippet);
+---
+
+<Content />

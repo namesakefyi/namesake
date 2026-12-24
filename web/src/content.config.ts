@@ -145,6 +145,10 @@ const press = defineCollection({
     }),
 });
 
+const snippets = defineCollection({
+  loader: glob({ base: "./src/content/snippets", pattern: "**/*.md" }),
+});
+
 const sponsors = defineCollection({
   loader: glob({ base: "./src/content/sponsors", pattern: "**/*.yml" }),
   schema: ({ image }) =>
@@ -173,6 +177,7 @@ export const collections = {
   pages,
   posts,
   press,
+  snippets,
   sponsors,
   testimonials,
 };

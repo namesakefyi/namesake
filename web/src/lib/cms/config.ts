@@ -1,13 +1,19 @@
-import type { CmsConfig, Field } from "@sveltia/cms";
+import type {
+  CmsConfig,
+  CustomEditorComponentDefinition,
+  Field,
+} from "@sveltia/cms";
 import { ANNOTATION_TYPES } from "#constants/annotations";
 import { CATEGORY_OPTIONS } from "#constants/categories";
 import { COLOR_KEYS } from "#constants/colors";
 import { JURISDICTIONS } from "#constants/jurisdictions";
 import { DIRECTORY_LANGUAGES } from "#constants/languages";
 import { SERVICES } from "#constants/services";
+import { formIds } from "#lib/forms/loadForm";
 import { formatLanguage } from "#lib/utils/formatLanguage";
 
 const CONTENT = "web/src/content";
+const LOGO_FILE_TYPES = ".avif,.gif,.jpeg,.jpg,.png,.svg,.webp";
 
 const jurisdictionOptions = Object.entries(JURISDICTIONS).map(
   ([id, jurisdiction]) => ({ label: jurisdiction.name, value: id }),
@@ -34,17 +40,123 @@ const annotationField: Field = {
 const imageField: Field = {
   name: "image",
   label: "Image",
-  widget: "object",
+  widget: "image",
   required: false,
-  fields: [
-    { name: "src", label: "Image", widget: "image" },
-    { name: "alt", label: "Alt Text" },
-  ],
+  fields: [{ name: "src" }, { name: "alt", label: "Alt Text", required: true }],
 };
+
+export const editorComponents: CustomEditorComponentDefinition[] = [
+  {
+    id: "details",
+    label: "Details",
+    icon: "expand_circle_down",
+    collapsed: true,
+    summary: "{{summary}}",
+    fields: [
+      {
+        name: "summary",
+        label: "Summary",
+        pattern: ["^[^<>{}]+$", "Summaries can’t contain <, >, { or }"],
+      },
+      { name: "content", label: "Content", widget: "richtext" },
+    ],
+    pattern:
+      /^<details>\s*<summary>(?<summary>.+?)<\/summary>\s*(?<content>[\s\S]+?)\s*<\/details>/m,
+    toBlock: ({ summary = "", content = "" }) =>
+      `<details>\n<summary>${summary}</summary>\n\n${content}\n\n</details>`,
+    onInsert: ({ selectedMarkdown }) => ({ content: selectedMarkdown }),
+  },
+  {
+    id: "costs",
+    label: "Costs",
+    icon: "payments",
+    collapsed: true,
+    jsx: { name: "Costs" },
+    fields: [
+      {
+        name: "costs",
+        label: "Costs",
+        label_singular: "Cost",
+        widget: "list",
+        collapsed: true,
+        summary: "{{title}} ({{amount}} USD)",
+        fields: [
+          { name: "title", label: "Title" },
+          {
+            name: "amount",
+            label: "Amount",
+            widget: "number",
+            value_type: "float",
+            min: 0,
+          },
+          {
+            name: "required",
+            label: "Required",
+            widget: "boolean",
+            default: true,
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: "form-container",
+    label: "Form",
+    icon: "assignment",
+    collapsed: true,
+    summary: "{{formId}}",
+    jsx: { name: "FormContainer" },
+    fields: [
+      { name: "formId", label: "Form", widget: "select", options: formIds },
+    ],
+  },
+  {
+    id: "map-embed",
+    label: "Map",
+    icon: "location_on",
+    collapsed: true,
+    summary: "{{name}}",
+    jsx: { name: "MapEmbed" },
+    fields: [
+      { name: "name", label: "Name" },
+      {
+        name: "address",
+        label: "Address",
+        widget: "object",
+        fields: [
+          { name: "address1", label: "Address Line 1" },
+          { name: "address2", label: "Address Line 2", required: false },
+          { name: "city", label: "City" },
+          { name: "state", label: "State" },
+          { name: "zip", label: "ZIP Code" },
+        ],
+      },
+    ],
+  },
+  {
+    id: "snippet",
+    label: "Snippet",
+    icon: "content_paste",
+    collapsed: true,
+    summary: "{{id}}",
+    jsx: { name: "Snippet" },
+    fields: [
+      {
+        name: "id",
+        label: "Snippet",
+        widget: "relation",
+        collection: "snippets",
+        value_field: "{{slug}}",
+        display_fields: ["{{slug}}"],
+        search_fields: ["{{slug}}"],
+      },
+    ],
+  },
+];
 
 export const cmsConfig: CmsConfig = {
   load_config_file: false,
-  editor: { preview: false },
+  editor: { preview: false, assistant: false },
   backend: {
     name: "github",
     repo: "namesakefyi/namesake",
@@ -52,15 +164,21 @@ export const cmsConfig: CmsConfig = {
     base_url: "https://sveltia-cms-auth.namesake.workers.dev",
     open_authoring: true,
     auth_scope: "public_repo",
-    squash_merges: true,
     preview_context: "Workers Builds: web",
   },
   site_url: "https://namesake.fyi",
-  publish_mode: "editorial_workflow",
+  publish_mode: {
+    type: "editorial_workflow",
+    stages: ["draft", "pending_review"],
+    external_review: true,
+  },
   media_folder: "web/public/images",
   public_folder: "/images",
   output: {
     omit_empty_optional_fields: true,
+  },
+  field_defaults: {
+    richtext: { allow_nested_components: "exclude_self" },
   },
   collections: [
     {
@@ -71,7 +189,10 @@ export const cmsConfig: CmsConfig = {
       preview_path: "/blog/{{slug}}",
       path: "{{slug}}/index",
       extension: "mdx",
-      sortable_fields: ["publishDate", "title"],
+      sortable_fields: {
+        fields: ["publishDate", "title"],
+        default: { field: "publishDate", direction: "descending" },
+      },
       fields: [
         { name: "title", label: "Title" },
         { name: "description", label: "Description", widget: "text" },
@@ -102,7 +223,12 @@ export const cmsConfig: CmsConfig = {
         },
         { ...imageField, label: "Cover Image" },
         annotationField,
-        { name: "body", label: "Body", widget: "richtext" },
+        {
+          name: "body",
+          label: "Body",
+          widget: "richtext",
+          editor_components: ["code-block", "image", "details"],
+        },
       ],
     },
     {
@@ -142,17 +268,20 @@ export const cmsConfig: CmsConfig = {
           default: false,
           required: false,
         },
-        // Guides import and render Astro components, which the rich text
-        // editor doesn't support, so edit the MDX source directly.
-        {
-          name: "body",
-          label: "Body",
-          widget: "code",
-          default_language: "mdx",
-          allow_language_selection: false,
-          output_code_only: true,
-        },
+        { name: "body", label: "Body", widget: "richtext" },
       ],
+    },
+    {
+      name: "snippets",
+      label: "Snippets",
+      label_singular: "Snippet",
+      folder: `${CONTENT}/snippets`,
+      delete: false,
+      slug: { editable: ["create"] },
+      show_preview_links: false,
+      summary: "{{slug}}",
+      extension: "md",
+      fields: [{ name: "body", label: "Body", widget: "richtext" }],
     },
     {
       name: "pages",
@@ -231,6 +360,7 @@ export const cmsConfig: CmsConfig = {
           name: "logo",
           label: "Logo",
           widget: "image",
+          accept: LOGO_FILE_TYPES,
           required: false,
           media_libraries: {
             default: { config: { filename_template: "logo" } },
@@ -243,6 +373,7 @@ export const cmsConfig: CmsConfig = {
       label: "Authors",
       label_singular: "Author",
       folder: `${CONTENT}/authors`,
+      show_preview_links: false,
       path: "{{slug}}/index",
       extension: "yml",
       identifier_field: "name",
@@ -305,7 +436,12 @@ export const cmsConfig: CmsConfig = {
       fields: [
         { name: "name", label: "Name" },
         { name: "url", label: "URL" },
-        { name: "logo", label: "Logo", widget: "image" },
+        {
+          name: "logo",
+          label: "Logo",
+          widget: "image",
+          accept: LOGO_FILE_TYPES,
+        },
       ],
     },
     {
@@ -313,6 +449,7 @@ export const cmsConfig: CmsConfig = {
       label: "Testimonials",
       label_singular: "Testimonial",
       folder: `${CONTENT}/testimonials`,
+      show_preview_links: false,
       extension: "yml",
       identifier_field: "date",
       sortable_fields: ["date", "location"],
