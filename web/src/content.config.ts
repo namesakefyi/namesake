@@ -81,6 +81,15 @@ const guides = defineCollection({
     category: reference("categories"),
     stub: z.boolean().default(false),
     unlisted: z.boolean().default(false),
+    references: z
+      .array(
+        z.object({
+          author: z.string().trim().min(1),
+          title: z.string().trim().min(1),
+          url: z.httpUrl(),
+        }),
+      )
+      .optional(),
   }),
 });
 

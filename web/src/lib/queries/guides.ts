@@ -1,10 +1,10 @@
 import type { CollectionEntry } from "astro:content";
 import { getCollection, getEntry } from "astro:content";
-import { GUIDE_CATEGORY_ORDER } from "#constants/guides";
+import { GENERAL_GUIDE_ORDER, GUIDE_CATEGORY_ORDER } from "#constants/guides";
 
-const categoryRank = (id: string) => {
-  const i = GUIDE_CATEGORY_ORDER.indexOf(id);
-  return i === -1 ? GUIDE_CATEGORY_ORDER.length : i;
+const rank = (id: string, order: string[]) => {
+  const i = order.indexOf(id);
+  return i === -1 ? order.length : i;
 };
 
 export type GuideJurisdictionGroup = {
@@ -18,7 +18,13 @@ export async function getGuidesByJurisdiction(): Promise<{
 }> {
   const allGuides = await getCollection("guides", ({ data }) => !data.unlisted);
 
-  const generalGuides = allGuides.filter(({ data }) => !data.jurisdiction);
+  const generalGuides = allGuides
+    .filter(({ data }) => !data.jurisdiction)
+    .sort(
+      (a, b) =>
+        rank(a.id, GENERAL_GUIDE_ORDER) - rank(b.id, GENERAL_GUIDE_ORDER) ||
+        a.data.title.localeCompare(b.data.title),
+    );
 
   const withJurisdiction = await Promise.all(
     allGuides.flatMap((guide) =>
@@ -46,8 +52,8 @@ export async function getGuidesByJurisdiction(): Promise<{
         .map(({ guide }) => guide)
         .sort(
           (a, b) =>
-            categoryRank(a.data.category.id) -
-              categoryRank(b.data.category.id) ||
+            rank(a.data.category.id, GUIDE_CATEGORY_ORDER) -
+              rank(b.data.category.id, GUIDE_CATEGORY_ORDER) ||
             a.data.title.localeCompare(b.data.title),
         ),
     }))

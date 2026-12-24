@@ -249,21 +249,18 @@ Stubbed guides include a banner at the top. Links to stubbed guides display in r
 
 ### Cite your sources
 
-Add a "References" section at the botom of each guide. Within it, cite any sources that were used to supply info for the guide. Use this simple citation format:
+In the guide editor, add each source under **References**. Enter the author or organization, page title, and URL.
 
-```md wrap
-## References
+If you edit the MDX file directly, list the sources in the guide's frontmatter.
 
-- Author name or government agency name. [Page title](https://example.com).
+```yaml wrap
+references:
+  - author: Massachusetts Registry of Vital Records and Statistics
+    title: Amend a birth certificate for sex of the subject
+    url: https://www.mass.gov/how-to/amend-a-birth-certificate-for-sex-of-the-subject
 ```
 
-For example:
-
-```md wrap
-## References
-
-- Massachusetts Registry of Vital Records and Statistics. [Amend a birth certificate for sex of the subject](https://www.mass.gov/how-to/amend-a-birth-certificate-for-sex-of-the-subject).
-```
+The guide then automatically lists these sources in the **References** section at the bottom of your guide.
 
 ## Additional Resources
 

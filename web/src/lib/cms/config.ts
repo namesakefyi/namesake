@@ -279,6 +279,20 @@ export const cmsConfig: CmsConfig = {
           widget: "richtext",
           editor_components: MDX_EDITOR_COMPONENTS,
         },
+        {
+          name: "references",
+          label: "References",
+          label_singular: "Reference",
+          widget: "list",
+          required: false,
+          collapsed: "auto",
+          summary: "{{fields.title}}",
+          fields: [
+            { name: "author", label: "Author or organization" },
+            { name: "title", label: "Page title" },
+            { name: "url", label: "URL", type: "url" },
+          ],
+        },
       ],
     },
     {
