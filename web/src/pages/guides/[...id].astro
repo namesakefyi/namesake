@@ -2,6 +2,7 @@
 import { getCollection, getEntry, render } from "astro:content";
 import type { BreadcrumbItem } from "#components/Breadcrumbs.astro";
 import GuideFooter from "#components/GuideFooter.astro";
+import References from "#components/References.astro";
 import StubBanner from "#components/StubBanner.astro";
 import TableOfContents from "#components/TableOfContents.astro";
 import ProseLayout from "#layouts/ProseLayout.astro";
@@ -17,6 +18,11 @@ export async function getStaticPaths() {
 
 const { guide } = Astro.props;
 const { Content, headings, remarkPluginFrontmatter } = await render(guide);
+const { references } = guide.data;
+if (references?.length) {
+  headings.push({ depth: 2, slug: "references", text: "References" });
+}
+
 const jurisdiction = guide.data.jurisdiction
   ? await getEntry(guide.data.jurisdiction)
   : null;
@@ -47,6 +53,7 @@ const title = formatTitleWithJurisdiction(
   <TableOfContents headings={headings} slot="toc" />
   {guide.data.stub && <StubBanner />}
   <Content />
+  <References references={references} />
   <GuideFooter
     entryId={guide.id}
     filePath={guide.filePath}
