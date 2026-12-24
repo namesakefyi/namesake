@@ -1,0 +1,27 @@
+---
+import type { CollectionEntry } from "astro:content";
+
+interface Props {
+  references: CollectionEntry<"guides">["data"]["references"];
+}
+
+const { references } = Astro.props;
+---
+
+{
+  references?.length ? (
+    <>
+      <h2 id="references">References</h2>
+      <details>
+        <summary>View sources</summary>
+        <ul>
+          {references.map(({ author, title, url }) => (
+            <li>
+              {author}. <a href={url}>{title}</a>
+            </li>
+          ))}
+        </ul>
+      </details>
+    </>
+  ) : null
+}
