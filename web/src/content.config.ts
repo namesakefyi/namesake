@@ -146,7 +146,7 @@ const press = defineCollection({
 });
 
 const snippets = defineCollection({
-  loader: glob({ base: "./src/content/snippets", pattern: "**/*.md" }),
+  loader: glob({ base: "./src/content/snippets", pattern: "**/*.mdx" }),
 });
 
 const sponsors = defineCollection({

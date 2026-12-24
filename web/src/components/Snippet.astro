@@ -1,5 +1,6 @@
 ---
 import { getEntry, render } from "astro:content";
+import Details from "#components/Details.astro";
 
 interface Props {
   id: string;
@@ -15,4 +16,4 @@ if (!snippet) {
 const { Content } = await render(snippet);
 ---
 
-<Content />
+<Content components={{ Details }} />

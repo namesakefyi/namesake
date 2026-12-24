@@ -14,6 +14,7 @@ import { formatLanguage } from "#lib/utils/formatLanguage";
 
 const CONTENT = "web/src/content";
 const LOGO_FILE_TYPES = ".avif,.gif,.jpeg,.jpg,.png,.svg,.webp";
+const MDX_EDITOR_COMPONENTS = ["code-block", "image", "details"];
 
 const jurisdictionOptions = Object.entries(JURISDICTIONS).map(
   ([id, jurisdiction]) => ({ label: jurisdiction.name, value: id }),
@@ -52,19 +53,12 @@ export const editorComponents: CustomEditorComponentDefinition[] = [
     icon: "expand_circle_down",
     collapsed: true,
     summary: "{{summary}}",
+    jsx: { name: "Details" },
     fields: [
-      {
-        name: "summary",
-        label: "Summary",
-        pattern: ["^[^<>{}]+$", "Summaries can’t contain <, >, { or }"],
-      },
-      { name: "content", label: "Content", widget: "richtext" },
+      { name: "summary", label: "Summary" },
+      { name: "children", label: "Content", widget: "richtext" },
     ],
-    pattern:
-      /^<details>\s*<summary>(?<summary>.+?)<\/summary>\s*(?<content>[\s\S]+?)\s*<\/details>/m,
-    toBlock: ({ summary = "", content = "" }) =>
-      `<details>\n<summary>${summary}</summary>\n\n${content}\n\n</details>`,
-    onInsert: ({ selectedMarkdown }) => ({ content: selectedMarkdown }),
+    onInsert: ({ selectedMarkdown }) => ({ children: selectedMarkdown }),
   },
   {
     id: "costs",
@@ -177,9 +171,6 @@ export const cmsConfig: CmsConfig = {
   output: {
     omit_empty_optional_fields: true,
   },
-  field_defaults: {
-    richtext: { allow_nested_components: "exclude_self" },
-  },
   collections: [
     {
       name: "posts",
@@ -227,7 +218,7 @@ export const cmsConfig: CmsConfig = {
           name: "body",
           label: "Body",
           widget: "richtext",
-          editor_components: ["code-block", "image", "details"],
+          editor_components: MDX_EDITOR_COMPONENTS,
         },
       ],
     },
@@ -280,8 +271,15 @@ export const cmsConfig: CmsConfig = {
       slug: { editable: ["create"] },
       show_preview_links: false,
       summary: "{{slug}}",
-      extension: "md",
-      fields: [{ name: "body", label: "Body", widget: "richtext" }],
+      extension: "mdx",
+      fields: [
+        {
+          name: "body",
+          label: "Body",
+          widget: "richtext",
+          editor_components: MDX_EDITOR_COMPONENTS,
+        },
+      ],
     },
     {
       name: "pages",
@@ -301,7 +299,12 @@ export const cmsConfig: CmsConfig = {
           options: [...COLOR_KEYS],
           required: false,
         },
-        { name: "body", label: "Body", widget: "richtext" },
+        {
+          name: "body",
+          label: "Body",
+          widget: "richtext",
+          editor_components: ["code-block", "image"],
+        },
       ],
     },
     {
