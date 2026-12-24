@@ -185,9 +185,6 @@ references:
     url: https://proton.me/support/mail-newsletters-view
 ---
 
-import TabItem from "#components/TabItem.astro";
-import Tabs from "#components/Tabs.astro";
-
 ## Get prepared
 
 You don't have to wait for a legal name change to use your name in emails.
@@ -199,12 +196,11 @@ You have 3 options when updating an email account:
 
 If you're not ready to share your new name with everyone you email, you can choose to wait before changing your account name. Maybe try an email address that leaves out your name entirely.
 
-<details>
-<summary>What if I use an email address from work or school?</summary>
+<Details summary="What if I use an email address from work or school?">
 
 In that case, you likely can't change it yourself. Contact your IT administrator and request the name change or address change.
 
-</details>
+</Details>
 
 ## Change your name
 
@@ -245,14 +241,13 @@ To update your name across your Apple Account too, open Settings on your [iPhone
 </Tabs>
 
 
-<details>
-<summary>Why can someone still see my old name?</summary>
+<Details summary="Why can someone still see my old name?">
 
 Changing your name doesn't apply to emails you've already sent. Also, it can take a few days for the change to take effect everywhere.
 
 If someone saved your old name in their contacts, they may still see that when you email them. If you feel comfortable, you can ask them to update it.
 
-</details>
+</Details>
 
 ## Change your email address
 
@@ -273,20 +268,18 @@ Google recommends [backing up your data](https://takeout.google.com/) first.
 
 You can switch back at any time. You can only create a new Gmail address **once every 12 months** and **three times in total**.
 
-<details>
-<summary>Can I remove my old address?</summary>
+<Details summary="Can I remove my old address?">
 
 No, it stays linked to your Google account. To avoid sending mail from it by mistake, you can [remove it as a sending address](https://support.google.com/mail/answer/22370#remove_alias).
 Also, if you've used Sign in with Google, Google may continue to share your old email address with those apps and websites.
 
-</details>
+</Details>
 
-<details>
-<summary>What if I can't sign in to another app?</summary>
+<Details summary="What if I can't sign in to another app?">
 
 See [Google's support page](https://support.google.com/accounts/answer/16521710) for the problems that could occur during this process and how to fix them.
 
-</details>
+</Details>
 
 </TabItem>
 <TabItem label="Outlook">
@@ -304,8 +297,7 @@ Both addresses share your inbox. When you write an email, check the **From** fie
 1. In iCloud Mail, select the gear icon, then **Settings › Add Alias**.
 2. Enter the address and name you'd like to use.
 
-<details>
-<summary>Can I replace my iCloud address instead?</summary>
+<Details summary="Can I replace my iCloud address instead?">
 
 If your iCloud address is the only email address on your Apple Account, you can replace it entirely. Careful — you will no longer be able to receive any mail to your old address.
 
@@ -315,7 +307,7 @@ You'll need a device with iOS 18.1, iPadOS 18.1, or macOS 26.4 (or later).
 2. Go to **Sign-In & Security** and select your iCloud address.
 3. Select **Change Email Address**.
 
-</details>
+</Details>
 
 </TabItem>
 <TabItem label="Yahoo Mail">
@@ -385,8 +377,7 @@ Go to **Settings › Migration › Import**. Choose your old provider to see wha
 </TabItem>
 </Tabs>
 
-<details>
-<summary>Can I import my mail manually?</summary>
+<Details summary="Can I import my mail manually?">
 
 If your new provider can't import your mail, you can attempt to do it manually using a desktop mail app that supports both accounts. For example, you could use Apple Mail or Outlook.
 
@@ -403,10 +394,9 @@ Proton Mail and Fastmail both require paid plans to work with this method.
 
 This copies everything in your Inbox folder. Repeat steps 2-5 for any mail in Sent, Archive, and other folders.
 
-</details>
+</Details>
 
-<details>
-<summary>How do I transfer contacts or calendars myself?</summary>
+<Details summary="How do I transfer contacts or calendars myself?">
 
 First, *export* your contacts or calendar to save a copy on your computer. Then *import* the copy to add it to your new account.
 
@@ -470,8 +460,7 @@ First, *export* your contacts or calendar to save a copy on your computer. Then 
 - **Contacts.** On Outlook.com, go to **People › Manage contacts › Import contacts**. Choose your `.csv` file.
 - **Calendars.** On Outlook.com, go to **Calendar › Add calendar › Upload from file**. Choose your `.ics` file and the calendar you want to add it to.
 
-<details>
-<summary>What if I don't have a `.csv`?</summary>
+<Details summary="What if I don't have a .csv?">
 
 If you have a `.vcf` instead, you'll need to convert it. One way is to use [Google Contacts](https://contacts.google.com/).
 
@@ -481,7 +470,7 @@ If you have a `.vcf` instead, you'll need to convert it. One way is to use [Goog
 
 This adds a copy of your contacts to your Google account.
 
-</details>
+</Details>
 
 </TabItem>
 <TabItem label="iCloud Mail">
@@ -489,8 +478,7 @@ This adds a copy of your contacts to your Google account.
 - **Contacts.** In [iCloud Contacts](https://www.icloud.com/contacts), select **Add › Import vCard** and choose your `.vcf` file.
 - **Calendars.** In Calendar on a Mac, choose **File › Import**. Open your `.ics` file and choose a calendar.
 
-<details>
-<summary>What if I don't have a `.vcf`?</summary>
+<Details summary="What if I don't have a .vcf?">
 
 If you have a `.csv` instead, you'll need to convert it. One way is to use [Google Contacts](https://contacts.google.com/).
 
@@ -500,7 +488,7 @@ If you have a `.csv` instead, you'll need to convert it. One way is to use [Goog
 
 This adds a copy of your contacts to your Google account.
 
-</details>
+</Details>
 
 </TabItem>
 <TabItem label="Yahoo Mail">
@@ -522,7 +510,7 @@ Go to **Settings › Migration › Import › Upload mail, contacts, or calendar
 </TabItem>
 </Tabs>
 
-</details>
+</Details>
 
 ### Forward your old mail
 
@@ -571,8 +559,7 @@ Changing your email address won't update it everywhere you use it. Update your a
 
 You should do this before you close your old account, in case you need to reset a password or receive a sign-in code.
 
-<details>
-<summary>How do I find the rest of my accounts?</summary>
+<Details summary="How do I find the rest of my accounts?">
 
 Search your inbox for keywords such as "verify your email", "password reset", and "subscription". Also check new mail as it arrives at your old address.
 
@@ -584,7 +571,7 @@ Some providers help you with this:
 
 This can take a lot of time so you can handle it gradually, over a few months.
 
-</details>
+</Details>
 
 ## Enjoy your new inbox
 

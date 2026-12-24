@@ -9,7 +9,9 @@ import MapEmbed from "#components/MapEmbed.astro";
 import References from "#components/References.astro";
 import Snippet from "#components/Snippet.astro";
 import StubBanner from "#components/StubBanner.astro";
+import TabItem from "#components/TabItem.astro";
 import TableOfContents from "#components/TableOfContents.astro";
+import Tabs from "#components/Tabs.astro";
 import ProseLayout from "#layouts/ProseLayout.astro";
 import { formatTitleWithJurisdiction } from "#lib/utils/formatTitleWithJurisdiction.ts";
 
@@ -58,7 +60,15 @@ const title = formatTitleWithJurisdiction(
   <TableOfContents headings={headings} slot="toc" />
   {guide.data.stub && <StubBanner />}
   <Content
-    components={{ Costs, Details, FormContainer, MapEmbed, Snippet }}
+    components={{
+      Costs,
+      Details,
+      FormContainer,
+      MapEmbed,
+      Snippet,
+      TabItem,
+      Tabs,
+    }}
   />
   <References references={references} />
   <GuideFooter
