@@ -11,8 +11,12 @@
   </head>
   <body>
     <script>
-      import { init } from "@sveltia/cms";
-      import { cmsConfig } from "#lib/cms/config";
+      import { init, registerEditorComponent } from "@sveltia/cms";
+      import { cmsConfig, editorComponents } from "#lib/cms/config";
+
+      for (const component of editorComponents) {
+        registerEditorComponent(component);
+      }
 
       init({ config: cmsConfig });
     </script>

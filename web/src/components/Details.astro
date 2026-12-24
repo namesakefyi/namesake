@@ -1,0 +1,14 @@
+---
+import { smartquotes } from "#lib/utils/smartquotes";
+
+interface Props {
+  summary: string;
+}
+
+const { summary } = Astro.props;
+---
+
+<details>
+  <summary>{smartquotes(summary)}</summary>
+  <slot />
+</details>
