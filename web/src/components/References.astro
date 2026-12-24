@@ -12,16 +12,19 @@ const { references } = Astro.props;
   references?.length ? (
     <>
       <h2 id="references">References</h2>
-      <details>
-        <summary>View sources</summary>
-        <ul>
-          {references.map(({ author, title, url }) => (
-            <li>
-              {author}. <a href={url}>{title}</a>
-            </li>
-          ))}
-        </ul>
-      </details>
+      <ul>
+        {references.map(({ author, title, url }) => (
+          <li>
+            {author}. <a href={url}>{title}</a>
+          </li>
+        ))}
+      </ul>
     </>
   ) : null
 }
+
+<style>
+  ul {
+    font-size: var(--step--1);
+  }
+</style>
