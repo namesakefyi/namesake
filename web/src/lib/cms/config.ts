@@ -272,7 +272,7 @@ export const cmsConfig: CmsConfig = {
           fields: [
             { name: "author", label: "Author or organization" },
             { name: "title", label: "Page title" },
-            { name: "url", label: "URL", type: "url" },
+            { name: "url", label: "URL", type: "url", required: false },
           ],
         },
       ],
