@@ -86,7 +86,7 @@ const guides = defineCollection({
         z.object({
           author: z.string().trim().min(1),
           title: z.string().trim().min(1),
-          url: z.httpUrl(),
+          url: z.httpUrl().optional(),
         }),
       )
       .optional(),
