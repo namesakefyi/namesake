@@ -1,0 +1,88 @@
+---
+import { Image } from "astro:assets";
+import type { CollectionEntry } from "astro:content";
+import SocialLinks from "#components/SocialLinks.astro";
+import { smartquotes } from "#lib/utils/smartquotes";
+
+interface Props {
+  authors: CollectionEntry<"authors">[];
+}
+
+const { authors } = Astro.props;
+---
+
+{authors.length > 0 && (
+  <div class="bios">
+    {authors.map((author) => (
+      <div class="bio">
+        <Image
+          class="avatar bio-avatar"
+          src={author.data.avatar}
+          alt={`${author.data.name} photo`}
+          width={72}
+          height={72}
+          densities={[1, 2]}
+        />
+        <div class="heading">
+          <span class="name">
+            <strong>{author.data.name}</strong>
+            {author.data.pronouns && (
+              <span class="pronouns">{author.data.pronouns}</span>
+            )}
+          </span>
+          <span>{author.data.org.name}</span>
+        </div>
+        <div class="details">
+          <p>{smartquotes(author.data.bio)}</p>
+          <SocialLinks links={author.data.socialLinks} />
+        </div>
+      </div>
+    ))}
+  </div>
+)}
+
+<style>
+  .bios {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xl);
+    margin-block-start: var(--space-3xl);
+  }
+
+  .bio {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: var(--space-xs) var(--space-m);
+    max-width: 720px;
+
+    .bio-avatar {
+      width: 72px;
+      height: 72px;
+      object-fit: cover;
+    }
+
+    .heading {
+      display: flex;
+      flex-direction: column;
+      align-self: center;
+    }
+
+    .details {
+      display: flex;
+      flex-direction: column;
+      grid-column: 2;
+      gap: var(--space-xs);
+    }
+
+    .name {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+      align-items: baseline;
+    }
+
+    .pronouns {
+      font-size: var(--step--1);
+    }
+  }
+</style>

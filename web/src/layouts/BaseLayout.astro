@@ -1,5 +1,6 @@
 ---
 import { Font } from "astro:assets";
+import DonatePopover from "#components/DonatePopover.astro";
 import Footer from "#components/Footer.astro";
 import Header from "#components/Header.astro";
 import type { NamesakeColor } from "#constants/colors";
@@ -42,10 +43,6 @@ const pageTitle = Astro.url.pathname === "/" ? title : `${title} · Namesake`;
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{pageTitle}</title>
-    <script>
-      import * as Fathom from "fathom-client";
-      Fathom.load("GQAJEJLZ");
-    </script>
     <Font
       cssVariable="--font-sans"
       preload={[
@@ -82,6 +79,7 @@ const pageTitle = Astro.url.pathname === "/" ? title : `${title} · Namesake`;
       title="Namesake"
       href={new URL("rss.xml", Astro.site)}
     />
+    <slot name="head" />
   </head>
   <body data-color={color}>
     <Header />
@@ -89,6 +87,12 @@ const pageTitle = Astro.url.pathname === "/" ? title : `${title} · Namesake`;
       <slot />
     </main>
     <Footer />
+    <DonatePopover />
+    <script>
+      import { trackPageView } from "#lib/analytics/trackPageView";
+
+      trackPageView();
+    </script>
     <script>
       // Print media lazy-loading bypass
       window.addEventListener("beforeprint", () => {

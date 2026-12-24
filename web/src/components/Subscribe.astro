@@ -24,13 +24,9 @@ import { RiArrowRightLine } from "@remixicon/react";
 <style>
   form {
     position: relative;
-    border-radius: 5px;
+    border-radius: var(--radius-xs);
     width: 100%;
     max-width: 520px;
-
-    :focus-visible {
-      outline-color: var(--footerText);
-    }
   }
 
   .input-group {
@@ -47,22 +43,24 @@ import { RiArrowRightLine } from "@remixicon/react";
   input,
   button {
     border: none;
-    background: var(--background-color);
-    border-radius: var(--radius-s);
-    color: var(--text-color);
+    border-radius: var(--radius-xs);
+    color: var(--highlight-foreground);
     padding: var(--space-xs) var(--space-s);
   }
 
   input {
     flex: 1;
     min-width: 0;
+    background: var(--highlight-background);
 
     &::placeholder {
-      color: var(--text-color-placeholder);
+      color: color-mix(in srgb, var(--highlight-foreground) 50%, transparent);
     }
   }
 
   button {
+    position: relative;
+    background: var(--highlight-background);
     font-weight: var(--weight-bold);
     flex-shrink: 0;
     cursor: pointer;
@@ -70,5 +68,15 @@ import { RiArrowRightLine } from "@remixicon/react";
     gap: var(--space-2xs);
     align-items: center;
     padding-inline: var(--space-m);
+
+    &::after {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      content: "";
+      background-color: var(--background-color);
+      border-radius: inherit;
+      mask: var(--grain-corner-bottom-left);
+    }
   }
 </style>

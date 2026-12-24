@@ -38,7 +38,7 @@ blob-report/
 playwright/.cache/
 
 # cloudflare
-.wrangler/
+.cloudflare
 
 # storybook
 *storybook.log

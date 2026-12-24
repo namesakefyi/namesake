@@ -51,7 +51,7 @@ describe("getFormStatus", () => {
   });
 
   it("returns 'inProgress' for submitting phase", async () => {
-    vi.mocked(getFormProgress).mockResolvedValue({ value: "submitting" });
+    vi.mocked(getFormProgress).mockResolvedValue({ value: "downloading" });
     expect(await getFormStatus("some-form")).toBe("inProgress");
   });
 
@@ -72,9 +72,9 @@ describe("getFormStatus", () => {
     expect(await getFormStatus("some-form")).toBe(null);
   });
 
-  it("passes form slug to getFormProgress", async () => {
+  it("passes the form id to getFormProgress", async () => {
     vi.mocked(getFormProgress).mockResolvedValue({ value: "complete" });
-    await getFormStatus("court-order-ma");
-    expect(getFormProgress).toHaveBeenCalledWith("court-order-ma");
+    await getFormStatus("ma/court-order");
+    expect(getFormProgress).toHaveBeenCalledWith("ma/court-order");
   });
 });

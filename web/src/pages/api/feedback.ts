@@ -5,16 +5,21 @@ import type { APIRoute } from "astro";
 import { z } from "astro/zod";
 import {
   FORM_FEEDBACK_SENTIMENT,
-  FORM_SLUGS,
   type FormFeedbackSentiment,
+  shouldRequestShareConsent,
 } from "#constants/forms";
+import { FormEventSchema } from "#lib/analytics/formEventSchema";
+import { isFormId } from "#lib/forms/loadForm";
+import { escapeHtml } from "#lib/utils/escapeHtml";
 import { isRateLimited } from "#lib/utils/rateLimitByIp";
-
-const PRODUCTION_ORIGIN = "https://namesake.fyi";
-const ALLOWED_ORIGINS = [PRODUCTION_ORIGIN, "http://localhost:4321"];
+import {
+  getOrigin,
+  isAllowedOrigin,
+  PRODUCTION_ORIGIN,
+} from "#lib/utils/requestOrigin";
 
 const FeedbackSchema = z.object({
-  form_slug: z.enum(FORM_SLUGS),
+  form_id: z.string().refine(isFormId, { message: "Unknown form" }),
   sentiment: z.enum(
     Object.keys(FORM_FEEDBACK_SENTIMENT) as [
       FormFeedbackSentiment,
@@ -22,6 +27,8 @@ const FeedbackSchema = z.object({
     ],
   ),
   comment: z.string().trim().max(1000).optional(),
+  share_consent: z.boolean().optional(),
+  attempt_id: FormEventSchema.shape.attempt_id,
 });
 
 export const POST: APIRoute = async ({ request }) => {
@@ -40,13 +47,15 @@ export const POST: APIRoute = async ({ request }) => {
     );
   }
 
-  const { form_slug, sentiment, comment } = result.data;
+  const { form_id, sentiment, comment, share_consent, attempt_id } =
+    result.data;
   const commentValue = comment || null;
+  const shareConsentValue =
+    shouldRequestShareConsent(sentiment, commentValue) &&
+    share_consent !== undefined
+      ? Number(share_consent)
+      : null;
 
-  const ip =
-    request.headers.get("CF-Connecting-IP") ??
-    request.headers.get("X-Forwarded-For") ??
-    null;
   const userAgent = request.headers.get("User-Agent") ?? null;
 
   const cf = (
@@ -64,42 +73,35 @@ export const POST: APIRoute = async ({ request }) => {
     return Response.json({ error: "Database unavailable" }, { status: 503 });
   }
 
-  const origin = request.headers.get("Origin") ?? "";
-  if (!ALLOWED_ORIGINS.includes(origin)) {
+  if (!isAllowedOrigin(request)) {
     return Response.json({ error: "Forbidden" }, { status: 403 });
   }
 
-  if (ip && (await isRateLimited({ db, ip, table: "form_feedback" }))) {
+  if (await isRateLimited(env.FEEDBACK_RATE_LIMITER, request)) {
     return Response.json({ error: "Too many submissions" }, { status: 429 });
   }
 
   await db
     .prepare(
-      "INSERT INTO form_feedback (form_slug, sentiment, comment, ip, user_agent, country, region, city) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+      "INSERT INTO form_feedback (form_id, sentiment, comment, share_consent, user_agent, country, region, city, attempt_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
     )
     .bind(
-      form_slug,
+      form_id,
       sentiment,
       commentValue,
-      ip,
+      shareConsentValue,
       userAgent,
       country,
       region,
       city,
+      attempt_id ?? null,
     )
     .run();
 
   const resendApiKey = env?.RESEND_API_KEY as string | undefined;
-  if (resendApiKey && origin === PRODUCTION_ORIGIN) {
+  if (resendApiKey && getOrigin(request) === PRODUCTION_ORIGIN) {
     const sentimentLabel = FORM_FEEDBACK_SENTIMENT[sentiment];
     const location = [city, region, country].filter(Boolean).join(", ");
-
-    const escapeHtml = (text: string) =>
-      text
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
 
     try {
       const emailRes = await fetch("https://api.resend.com/emails", {
@@ -111,8 +113,8 @@ export const POST: APIRoute = async ({ request }) => {
         body: JSON.stringify({
           from: "noreply@namesake.fyi",
           to: "hey@namesake.fyi",
-          subject: `${sentimentLabel} feedback on ${form_slug}`,
-          html: `<p>A user ${location ? `in <strong>${location}</strong>` : ""} submitted <strong>${sentimentLabel}</strong> feedback on <a href="https://namesake.fyi/forms/${form_slug}">${form_slug}</a>.</p><p>${commentValue ? escapeHtml(commentValue) : "<em>No comment</em>"}</p>`,
+          subject: `${sentimentLabel} feedback on ${form_id}`,
+          html: `<p>A user ${location ? `in <strong>${location}</strong>` : ""} submitted <strong>${sentimentLabel}</strong> feedback on <a href="https://namesake.fyi/forms/${form_id}">${form_id}</a>.</p><p>${commentValue ? escapeHtml(commentValue) : "<em>No comment</em>"}</p>${shareConsentValue !== null ? `<p>Permission to share publicly: <strong>${shareConsentValue ? "Yes" : "No"}</strong></p>` : ""}`,
         }),
       });
       if (!emailRes.ok) {

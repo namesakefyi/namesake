@@ -1,0 +1,79 @@
+---
+import { getCollection, getEntry, render } from "astro:content";
+import type { BreadcrumbItem } from "#components/Breadcrumbs.astro";
+import Costs from "#components/Costs.astro";
+import Details from "#components/Details.astro";
+import FormContainer from "#components/forms/FormContainer/FormContainer.astro";
+import GuideFooter from "#components/GuideFooter.astro";
+import MapEmbed from "#components/MapEmbed.astro";
+import References from "#components/References.astro";
+import Snippet from "#components/Snippet.astro";
+import StubBanner from "#components/StubBanner.astro";
+import TabItem from "#components/TabItem.astro";
+import TableOfContents from "#components/TableOfContents.astro";
+import Tabs from "#components/Tabs.astro";
+import ProseLayout from "#layouts/ProseLayout.astro";
+import { formatTitleWithJurisdiction } from "#lib/utils/formatTitleWithJurisdiction.ts";
+
+export async function getStaticPaths() {
+  const guides = await getCollection("guides", ({ data }) => !data.unlisted);
+  return guides.map((guide) => ({
+    params: { id: guide.id },
+    props: { guide },
+  }));
+}
+
+const { guide } = Astro.props;
+const { Content, headings, remarkPluginFrontmatter } = await render(guide);
+const { references } = guide.data;
+if (references?.length) {
+  headings.push({ depth: 2, slug: "references", text: "References" });
+}
+
+const jurisdiction = guide.data.jurisdiction
+  ? await getEntry(guide.data.jurisdiction)
+  : null;
+
+const title = formatTitleWithJurisdiction(
+  guide.data.title,
+  jurisdiction?.data.name,
+);
+---
+
+<ProseLayout
+  title={title}
+  description={guide.data.description}
+  annotation="box"
+  breadcrumbs={[
+    { label: "Namesake", href: "/" },
+    { label: "Guides", href: "/guides" },
+    ...(jurisdiction
+      ? [{ label: jurisdiction.data.name, href: `/guides/${jurisdiction.id}` }]
+      : []),
+  ] satisfies BreadcrumbItem[]}
+  color="white"
+  previewImage={{
+    src: `/guides/${guide.id}.png`,
+    alt: guide.data.title,
+  }}
+>
+  <TableOfContents headings={headings} slot="toc" />
+  {guide.data.stub && <StubBanner />}
+  <Content
+    components={{
+      Costs,
+      Details,
+      FormContainer,
+      MapEmbed,
+      Snippet,
+      TabItem,
+      Tabs,
+    }}
+  />
+  <References references={references} />
+  <GuideFooter
+    entryId={guide.id}
+    filePath={guide.filePath}
+    lastModified={remarkPluginFrontmatter.lastModified}
+  />
+</ProseLayout>

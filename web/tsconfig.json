@@ -3,10 +3,10 @@
   "compilerOptions": {
     "jsx": "react-jsx",
     "jsxImportSource": "react",
-    "types": ["./worker-configuration.d.ts", "node"]
+    "types": ["./.cloudflare/types/index.d.ts", "node"]
   },
   "exclude": [
-    ".wrangler",
+    ".cloudflare",
     "dist",
     "node_modules",
     "playwright-report",

@@ -3,7 +3,7 @@ import { Banner } from "../../common/Banner";
 import { Button } from "../../common/Button";
 import "./FormReviewStep.css";
 import { RiDownloadLine } from "@remixicon/react";
-import type { Step } from "#lib/forms/types";
+import type { Step } from "#constants/forms";
 import { useFormStep } from "../FormContainer/FormStepContext";
 import { FormReviewTable } from "../FormReviewTable";
 
@@ -16,7 +16,7 @@ export interface FormReviewStepProps {
 
 export function FormReviewStep({ steps }: FormReviewStepProps) {
   const { onSubmit, phase, submitError } = useFormStep();
-  const isSubmitting = phase === "submitting";
+  const isSubmitting = phase === "downloading";
 
   const handleSubmit = (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
