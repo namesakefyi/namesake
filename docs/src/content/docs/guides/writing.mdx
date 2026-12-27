@@ -162,6 +162,33 @@ Use the `Details` component to collapse context-specific information. For exampl
 
 `Details` should be placed _after_ the main content of a section.
 
+### Use tabs for alternative instructions
+
+Use tabs when the steps vary depending on the reader's situation. For example, readers changing their name on an email account can choose their provider to see the steps that apply to them.
+
+Give the `Tabs` group a descriptive `label` for screen readers. Put each set of instructions in a `TabItem` and use its `label` to name the tab.
+
+```mdx wrap
+<Tabs label="Change your name" syncKey="email-provider">
+  <TabItem label="Gmail">
+
+    In Gmail, go to **Settings › See all settings › Accounts and Import**.
+
+  </TabItem>
+  <TabItem label="Outlook">
+
+    Open [your Microsoft profile](https://account.microsoft.com/profile) and select **Edit name**.
+
+  </TabItem>
+</Tabs>
+```
+
+If several sections ask readers to make the same choice, you can sync their tabs. For example, in `email.mdx`, choosing Gmail under "Change your name" also selects Gmail under "Change your email address".
+
+Give both `Tabs` components the same `syncKey`. Use identical `TabItem` labels for the same option in both groups. The browser remembers the choice across visits and guides that use the same key.
+
+Use different keys for independent choices.
+
 ### Use snippets for repeated info
 
 Keep documentation DRY (don't repeat yourself). If the same block of content is used across many different guides, create a reusable snippet in `src/content/snippets`.
