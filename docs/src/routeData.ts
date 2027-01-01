@@ -18,7 +18,7 @@ export const onRequest = defineRouteMiddleware(async (context) => {
     attrs: { name: "twitter:image", content: ogImageUrl.href },
   });
 
-  if (id === "understanding/glossary" && toc) {
+  if (id === "glossary" && toc) {
     const terms = await getGlossaryTerms();
     toc.items.push(
       ...terms.map(({ term, slug }) => ({

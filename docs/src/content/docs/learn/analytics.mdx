@@ -5,7 +5,7 @@ description: The anonymous events sent as someone fills out a form.
 
 import { Steps } from '@astrojs/starlight/components';
 
-As someone moves through a form, its [state machine](/understanding/forms) [emits](https://stately.ai/docs/event-emitter) events such as `stepChanged`. The [tracker](https://github.com/namesakefyi/namesake/blob/main/web/src/lib/analytics/formAnalytics.ts) listens for them, times each step, and sends anonymous events to the `form_events` table in Cloudflare. Events never include answers or anything that points to a person.
+As someone moves through a form, its [state machine](/learn/forms) [emits](https://stately.ai/docs/event-emitter) events such as `stepChanged`. The [tracker](https://github.com/namesakefyi/namesake/blob/main/web/src/lib/analytics/formAnalytics.ts) listens for them, times each step, and sends anonymous events to the `form_events` table in Cloudflare. Events never include answers or anything that points to a person.
 
 The tracker also sends `page_hidden` when the page stops being visible, such as switching tabs or closing it, and `page_restored` when it's visible again.
 

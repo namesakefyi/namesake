@@ -41,36 +41,26 @@ export default defineConfig({
       sidebar: [
         {
           label: "Start Here",
-          items: ["getting-started"],
+          items: ["getting-started", "glossary", "research"],
         },
         {
-          label: "Research and Write",
-          items: [
-            "guides/research",
-            "guides/cms",
-            "guides/writing",
-            "guides/directory-updates",
-          ],
+          label: "Edit Content",
+          items: ["editing/cms", "editing/writing", "editing/directory"],
         },
         {
           label: "Code",
           items: [
-            "guides/setup",
-            "guides/submitting-changes",
-            "guides/new-pdfs",
-            "guides/building-forms",
-            "guides/pdf-monitoring",
-            "guides/databases",
+            "code/setup",
+            "code/new-pdfs",
+            "code/building-forms",
+            "code/pdf-monitoring",
+            "code/databases",
+            "code/review",
           ],
         },
         {
           label: "Learn",
-          items: [
-            "understanding/glossary",
-            "understanding/forms",
-            "understanding/form-analytics",
-            "understanding/user-data",
-          ],
+          items: ["learn/forms", "learn/analytics", "learn/user-data"],
         },
       ],
       editLink: {
@@ -102,6 +92,26 @@ export default defineConfig({
       routeMiddleware: "./src/routeData.ts",
     }),
   ],
+  redirects: {
+    // Getting Started
+    "/guides/research": "/research",
+    "/understanding/glossary": "/glossary",
+
+    // Edit Content
+    "/guides/directory-updates": "/editing/directory",
+    "/guides/writing": "/editing/writing",
+
+    // Code
+    "/guides/setup": "/code/setup",
+    "/guides/new-pdfs": "/code/new-pdfs",
+    "/guides/building-forms": "/code/building-forms",
+    "/guides/pdf-monitoring": "/code/pdf-monitoring",
+    "/guides/databases": "/code/databases",
+
+    // Learn
+    "/understanding/forms": "/learn/forms",
+    "/understanding/user-data": "/learn/user-data",
+  },
   devToolbar: {
     enabled: false,
   },

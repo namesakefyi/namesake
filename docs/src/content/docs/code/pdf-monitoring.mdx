@@ -23,13 +23,13 @@ This fetches all PDFs with a `canonicalUrl`, compares extracted text against the
 
 1. Download the new version from the PDF's canonical URL.
 
-2. [Start the PDF Manager](/guides/new-pdfs#start-the-pdf-manager) and select the PDF.
+2. [Start the PDF Manager](/code/new-pdfs#start-the-pdf-manager) and select the PDF.
 
 3. Click **Upload New Version** and choose the file you downloaded.
 
 4. Match each old field to its field in the new version, or remove it if it no longer exists. Then click **Replace**.
 
-5. [Exclude](/guides/new-pdfs#exclude-unused-fields) or [rename](/guides/new-pdfs#rename-remaining-fields) any new fields.
+5. [Exclude](/code/new-pdfs#exclude-unused-fields) or [rename](/code/new-pdfs#rename-remaining-fields) any new fields.
 
 6. Update `fill` in the `download.ts` of each form that uses the PDF.
 
@@ -37,7 +37,7 @@ This fetches all PDFs with a `canonicalUrl`, compares extracted text against the
 
 8. Start the dev server with `pnpm dev` and fill out the form with sample data. Verify that the final PDF download does not have any rendering issues.
 
-9. [Submit the update for review](/guides/submitting-changes).
+9. [Submit the update for review](/code/review).
 
 </Steps>
 

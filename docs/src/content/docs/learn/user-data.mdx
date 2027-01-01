@@ -50,7 +50,7 @@ Records aren't tied to a form. Any form that asks for `dateOfBirth` uses the sam
 
 ### `formProgress`
 
-`formProgress` holds one record per form, keyed by `formId`. `machineState` is a snapshot of the form's [state machine](/understanding/forms#states):
+`formProgress` holds one record per form, keyed by `formId`. `machineState` is a snapshot of the form's [state machine](/learn/forms#states):
 
 ```json
 {
@@ -85,7 +85,7 @@ Data is saved automatically:
 - **Answers** are saved each time a field's value changes. Saving an existing field replaces its `value` and `updatedAt`, and keeps its `createdAt`.
 - **Progress** is saved on each state machine transition, except while the form is `downloading`.
 
-If a later answer hides a question, its saved answer stays in `formData`. Hidden answers are left out of the review page and PDFs when [visibility is resolved](/understanding/forms#visible-fields-and-steps).
+If a later answer hides a question, its saved answer stays in `formData`. Hidden answers are left out of the review page and PDFs when [visibility is resolved](/learn/forms#visible-fields-and-steps).
 
 ## Removing data
 
@@ -99,4 +99,4 @@ Clearing the browser's site data also deletes the database.
 
 ## Changing the data's shape
 
-Renaming a field or changing how its value is stored affects answers already saved in people's browsers. Migrations update those records the next time the database opens. To write one, see [Working with IndexedDB](/guides/databases#adding-a-migration).
+Renaming a field or changing how its value is stored affects answers already saved in people's browsers. Migrations update those records the next time the database opens. To write one, see [Working with IndexedDB](/code/databases#adding-a-migration).
