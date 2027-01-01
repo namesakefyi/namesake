@@ -11,6 +11,10 @@ Before you write anything, conduct [research](/guides/research) to help understa
 
 <LinkCard title="Conducting Research" description="Here's how to run a successful interview and learn more about the ins-and-outs of the name change process for a particular state." href="/guides/research" />
 
+You can write guides in two ways:
+
+- **In your browser**, using the guide editor at [namesake.fyi/edit](https://namesake.fyi/edit). No coding needed. See [Using the CMS](/guides/cms).
+- **In the codebase**, by editing the MDX files. [Set up your dev environment](/guides/setup), then [submit your changes](/guides/submitting-changes).
 
 ## Writing
 
@@ -90,18 +94,20 @@ State-specific guides should be nested under a two-letter directory containing t
   - social-security.mdx
   - ...
 
-</FileTree>  
+</FileTree>
+
+When you add a state's first guide, delete the placeholder `README.md` in that state's folder.
 
 Filenames should use `kebab-case` and be easy to type.
 
 :::tip[Prevent link rot]
 
-When URLs are renamed, existing links to Namesake will break, causing [link rot](https://en.wikipedia.org/wiki/Link_rot). Avoid renaming files within `src/content` and `src/pages`, since these filenames are used to generate site URLs.
+When URLs are renamed, existing links to Namesake will break, causing [link rot](https://en.wikipedia.org/wiki/Link_rot). Avoid renaming files within `web/src/content` and `web/src/pages`, since these filenames are used to generate site URLs.
 
-If renaming is unavoidable, add an entry to `redirects` in `astro.config.ts`:
+If renaming is unavoidable, add an entry to `redirects` in `web/astro.config.ts`:
 
 ```ts {3-6}
-// astro.config.ts
+// web/astro.config.ts
 export default defineConfig({
   redirects: {
     '/old-url': '/new-url',
@@ -127,9 +133,7 @@ The very first thing in a guide should be a list of the documents and steps that
 
 For example:
 
-```mdx wrap
-# court-order.mdx
-
+```mdx title="court-order.mdx" wrap
 ## Get prepared
 
 To file, you will need:
@@ -150,9 +154,7 @@ There are questions about the name change process which are important to answer 
 
 Use the `Details` component to collapse context-specific information. For example:
 
-```mdx wrap
-# court-order.mdx
-
+```mdx title="court-order.mdx" wrap
 <Details summary="What if my birth certificate is not written in English?">
 
   Birth certificates that are not written in English must include a written translation signed by the person translating the birth certificate with a statement that they are fluent in the foreign language and English and that the translation is a true and accurate translation. The translators signature must be notarized.
@@ -191,13 +193,11 @@ Use different keys for independent choices.
 
 ### Use snippets for repeated info
 
-Keep documentation DRY (don't repeat yourself). If the same block of content is used across many different guides, create a reusable snippet in `src/content/snippets`.
+Keep documentation DRY (don't repeat yourself). If the same block of content is used across many different guides, create a reusable snippet in `web/src/content/snippets`.
 
 For example:
 
-```mdx wrap
-# snippets/notaries.mdx
-
+```mdx title="snippets/notaries.mdx" wrap
 <Details summary="What is a notary?">
 
   A notary is someone appointed to witness the signing of important documents, like name change petitions. Basically, the notary is making sure that you are who you say you are, and that you’re signing the document voluntarily.
@@ -219,9 +219,7 @@ For example:
 
 Then, in your guide, add a `Snippet` with the file name as its `id`:
 
-```mdx wrap
-# court-order.mdx
-
+```mdx title="court-order.mdx" wrap
 To file your name change, you’ll also need a certified copy of your birth certificate, and legal records of any previous name changes.
 
 <Snippet id="notaries" />
@@ -231,9 +229,7 @@ To file your name change, you’ll also need a certified copy of your birth cert
 
 Namesake uses guided [forms](https://namesake.fyi/forms) to help users fill out PDFs. Forms which are relevant to a particular guide should be displayed inline with `FormContainer`. It accepts a `formId`, such as `ma/court-order`:
 
-```mdx wrap
-# court-order.mdx
-
+```mdx title="court-order.mdx" wrap
 ## Fill out forms
 
 <FormContainer formId="ma/court-order" />
@@ -264,12 +260,12 @@ The `name` is used to query Google Maps and display an `<iframe>` alongside the 
 
 If a guide is incomplete or lacks important information, mark it as a stub in the frontmatter.
 
-```mdx wrap {5}
-# court-order.mdx
-
+```mdx title="court-order.mdx" wrap {4}
+---
 title: Court Order
 description: This is an incomplete guide!
 stub: true
+---
 ```
 
 Stubbed guides include a banner at the top. Links to stubbed guides display in red text.

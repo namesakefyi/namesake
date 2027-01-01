@@ -209,6 +209,24 @@ In your guide, render `FormContainer` with your form's `formId`, which is its fo
 
 ## Test the form
 
-Run the unit tests with `pnpm exec vitest run` and fix anything they report for your form.
+From the `web` directory, run the unit tests and fix anything they report for your form:
+
+```shell
+pnpm test:once
+```
 
 Add end-to-end tests to `e2e.spec.ts` covering the full form flow. Look at existing form specs in `web/src/content/forms` for examples of how to fill in steps, verify the review page, and confirm PDF output.
+
+The first time you run end-to-end tests, install the test browsers from the `web` directory:
+
+```shell
+pnpm exec playwright install
+```
+
+Then, from the same directory, run the tests for your form:
+
+```shell
+pnpm test:e2e src/content/forms/ma/my-form
+```
+
+When the tests pass, [submit your form for review](/guides/submitting-changes).

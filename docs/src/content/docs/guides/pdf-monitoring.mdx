@@ -5,9 +5,11 @@ description: How Namesake detects upstream PDF changes and how to resolve them.
 
 import { Steps } from '@astrojs/starlight/components';
 
-Government forms change without notice. Namesake runs an automated monitor daily to detect when a PDF at its canonical source URL has changed, so contributors can review and update the local copy before users fill it out with stale fields.
+Government forms change without notice. An automated monitor checks each PDF's canonical URL daily, so contributors can update the local copy before people fill out an old version. Changed PDFs are listed in a [GitHub issue](https://github.com/namesakefyi/namesake/issues) titled "Upstream PDF changes detected".
 
 ## Running the monitor
+
+From the `namesake` directory, run:
 
 ```zsh
 pnpm pdf:monitor
@@ -15,14 +17,36 @@ pnpm pdf:monitor
 
 This fetches all PDFs with a `canonicalUrl`, compares extracted text against the local copy, and prints a status line for each. When changes are detected, a diff of the changed lines is shown inline. The command exits with a non-zero code if any PDFs report `changed`.
 
+## Updating a changed PDF
+
+<Steps>
+
+1. Download the new version from the PDF's canonical URL.
+
+2. [Start the PDF Manager](/guides/new-pdfs#start-the-pdf-manager) and select the PDF.
+
+3. Click **Upload New Version** and choose the file you downloaded.
+
+4. Match each old field to its field in the new version, or remove it if it no longer exists. Then click **Replace**.
+
+5. [Exclude](/guides/new-pdfs#exclude-unused-fields) or [rename](/guides/new-pdfs#rename-remaining-fields) any new fields.
+
+6. Update `fill` in the `download.ts` of each form that uses the PDF.
+
+7. Run `pnpm pdf:monitor` again and confirm that the PDF is `unchanged`.
+
+8. [Submit the update for review](/guides/submitting-changes).
+
+</Steps>
+
 ## Excluding pages from comparison
 
-Some PDFs include pages that intentionally differ between the local and upstream copies. To exclude specific pages from the text comparison, update `pdf-monitor.config.ts`:
+Some PDFs include pages that intentionally differ between the local and upstream copies. To exclude specific pages from the text comparison, update `pdf-manager/pdf-monitor.config.ts`. Use the PDF's folder name in `web/src/content/pdfs` as the key:
 
 ```ts
-// pdf-monitor.config.ts
+// pdf-manager/pdf-monitor.config.ts
 export const monitorConfig: Record<string, MonitorConfig> = {
-  "my-form-id": {
+  "my-pdf-id": {
     excludePages: [
       {
         page: 2, // 1-based page number

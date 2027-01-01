@@ -44,23 +44,32 @@ export default defineConfig({
           items: ["getting-started"],
         },
         {
-          label: "Guides",
+          label: "Research and Write",
           items: [
-            "guides/setup",
             "guides/research",
+            "guides/cms",
             "guides/writing",
             "guides/directory-updates",
+          ],
+        },
+        {
+          label: "Code",
+          items: [
+            "guides/setup",
+            "guides/submitting-changes",
             "guides/new-pdfs",
-            "guides/pdf-monitoring",
             "guides/building-forms",
+            "guides/pdf-monitoring",
             "guides/databases",
           ],
         },
         {
-          label: "Understanding",
+          label: "Learn",
           items: [
-            { autogenerate: { directory: "understanding" } },
             "understanding/glossary",
+            "understanding/forms",
+            "understanding/form-analytics",
+            "understanding/user-data",
           ],
         },
       ],
