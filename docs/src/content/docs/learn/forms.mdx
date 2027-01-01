@@ -59,7 +59,7 @@ The state machine also stores `context`:
 |---|---|
 | `currentStepId` | Set on `START` and updated on each `GOTO_STEP` while in `filling` |
 | `editingStepId` | Set on `EDIT_STEP` when entering `editing`, then cleared on `SAVE_EDIT` |
-| `attemptId` | A random ID set on the first `START`, which identifies the attempt in [analytics](/learn/form-analytics) |
+| `attemptId` | A random ID set on the first `START`, which identifies the attempt in [analytics](/learn/analytics) |
 
 :::note
 
@@ -83,4 +83,4 @@ When the person downloads, PDFs and cover page instructions with a `when` are in
 As the user moves between states:
 
 - **Progress is saved** to the browser, so the user can leave and resume on the same step. See [User Data](/learn/user-data).
-- **Events are emitted** for anonymous analytics. See [Form Analytics](/learn/form-analytics).
+- **Events are emitted** for anonymous analytics. See [Form Analytics](/learn/analytics).
