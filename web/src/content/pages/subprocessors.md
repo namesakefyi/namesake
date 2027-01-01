@@ -15,4 +15,4 @@ The following is a list of personal data subprocessors we use.
 - [Buttondown](https://buttondown.com/). Email newsletters.
 - [Resend](https://resend.com/legal/privacy-policy). Transactional email service.
 - [Geoapify](https://www.geoapify.com). Address autocomplete.
-- [Health and Human Services](https://aspe.hhs.gov/topics/poverty-economic-mobility/poverty-guidelines/poverty-guidelines-api). Poverty Guidelines API.
+- [U.S. Department of Health and Human Services](https://aspe.hhs.gov/topics/poverty-economic-mobility/poverty-guidelines/poverty-guidelines-api). Poverty Guidelines API.
