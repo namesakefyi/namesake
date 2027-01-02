@@ -19,18 +19,19 @@ function renderDefinition(definition: string, slug: string) {
 }
 ---
 
-<dl>
-  {terms.map(({ term, definition, slug }) => (
-    <>
-      <dt id={slug}>{term}</dt>
-      <dd set:html={renderDefinition(definition, slug)} />
-    </>
-  ))}
-</dl>
+{terms.map(({ term, definition, slug }) => (
+  <>
+    <h2 id={slug}>{term}</h2>
+    <div set:html={renderDefinition(definition, slug)} />
+  </>
+))}
 
 <style>
-  dt {
-    color: var(--sl-color-white);
-    font-weight: 600;
+  h2 {
+    font-size: var(--sl-text-body);
+  }
+
+  div {
+    padding-inline-start: 1rem;
   }
 </style>

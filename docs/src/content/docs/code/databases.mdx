@@ -1,22 +1,13 @@
 ---
 title: Working with IndexedDB
-description: How Namesake stores form data locally using IndexedDB, and how to add and test migrations.
+description: How to view the contents of the IndexedDB database, and how to add and test migrations.
 ---
 
 import { Steps } from '@astrojs/starlight/components';
 
-Namesake uses [IndexedDB](https://developer.mozilla.org/en-US/docs/Web/API/IndexedDB_API) to store form data locally in the user's browser. No form data is ever sent to a server. The [`idb`](https://github.com/jakearchibald/idb) library provides a Promise-based wrapper around the native IndexedDB API.
+Namesake uses [IndexedDB](https://developer.mozilla.org/en-US/docs/Web/API/IndexedDB_API) to store form data locally in the user's browser. The [`idb`](https://github.com/jakearchibald/idb) library provides a Promise-based wrapper around the native IndexedDB API.
 
-All database code lives in `web/src/db/`.
-
-## Object stores
-
-The database is named `"namesake"` and contains two object stores:
-
-| Store | Key | Purpose |
-|---|---|---|
-| `formData` | `field` | Stores each form field's saved value |
-| `formProgress` | `formId` | Stores each form's current XState [machine state](/understanding/forms) |
+All database code lives in `web/src/db/`. To learn what the database stores and how forms use it, see [User Data](/learn/user-data).
 
 ## Viewing database contents
 
@@ -50,7 +41,7 @@ Each migration handles a single step — adding a store, renaming one, etc. Migr
 
 ## Adding a migration
 
-Run the generator to scaffold all the boilerplate at once:
+From the `web` directory, run the generator to scaffold all the boilerplate at once:
 
 ```bash
 pnpm idb:add-migration <kebab-case-name>
@@ -71,7 +62,7 @@ After running the script:
 
 ## Testing
 
-Migration tests use [`fake-indexeddb`](https://github.com/dumbmatter/fakeIndexedDB) to simulate IndexedDB in Node.
+Migration tests use [`fake-indexeddb`](https://github.com/dumbmatter/fakeIndexedDB) to simulate IndexedDB in Node. Run them from the `web` directory:
 
 ```bash
 pnpm test src/db

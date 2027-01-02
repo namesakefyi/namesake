@@ -1,0 +1,89 @@
+---
+title: Submitting Changes
+description: How to check your changes, open a pull request, and respond to automated checks.
+---
+
+import { Steps } from '@astrojs/starlight/components';
+
+Once you have [set up your dev environment](/code/setup), follow these steps to propose a change to Namesake. Except for very small edits, [start with an issue](/getting-started#start-with-an-issue) that is assigned to you.
+
+<Steps>
+
+1. Create a branch for your change from the `namesake` directory.
+
+   ```shell
+   git switch -c my-change
+   ```
+
+2. Make your changes, then fix formatting and lint errors.
+
+   ```shell
+   pnpm check:fix
+   ```
+
+3. If you changed anything in `web`, check types and run the unit tests from the `web` directory.
+
+   ```shell
+   cd web
+   pnpm exec astro check
+   pnpm test:once
+   cd ..
+   ```
+
+   If you changed a form, also [run its end-to-end tests](/code/building-forms#test-the-form).
+
+4. Commit your changes and push the branch to your fork.
+
+   ```shell
+   git add .
+   git commit -m "Describe your change"
+   git push -u origin my-change
+   ```
+
+5. Open the [`namesake` repository](https://github.com/namesakefyi/namesake) on GitHub and click **Compare & pull request**. Choose `main` in `namesakefyi/namesake` as the base branch.
+
+6. [Write a description](#write-a-good-description), then click **Create pull request**.
+
+</Steps>
+
+Automated checks run on your pull request, and a maintainer reviews it. To make updates, commit to the same branch and push again.
+
+## Write a good description
+
+Use a short, specific title that says what changes, such as "Fix radio button selection in Firefox on MA form R-116". In the description, cover:
+
+- **The issue it resolves.** Write `Fixes #123` to close the issue automatically when the pull request merges.
+- **What changed and why.** Describe the problem first, then your solution. Mention anything you were unsure about.
+- **How you tested it.** List what you ran or clicked through, and in which browsers.
+- **Screenshots or a recording**, if the change is visible.
+- **Sources**, if you changed a guide or a PDF. Link to the official page or document.
+
+For example:
+
+```md
+Fixes #123
+
+On the birth certificate PDF, clicking **Female** or **Male** in Firefox
+didn't show either as selected. The PDF contained two copies of each button.
+
+- Recreated the fillable PDF from the [original](https://example.gov/form.pdf)
+- Imported it again with the PDF Manager
+
+Tested the radio buttons in Firefox and Chrome on Windows.
+```
+
+If your work isn't finished, open the pull request as a draft.
+
+## Automated checks
+
+When you open a pull request or push to it, GitHub automatically checks your changes for problems such as formatting errors and failing tests. The results appear at the bottom of the pull request. If you're new to GitHub, a maintainer may need to approve the checks before they run.
+
+### Test coverage
+
+A coverage report shows how much of the code is run by tests, and whether your change raises or lowers that amount. It's posted as a comment on the pull request or included in the check's summary. If coverage drops, add tests for the code you changed.
+
+### If a check fails
+
+Select the failing check to open its log, and look for the first error message. Fix the problem on your computer, then commit and push. The checks run again automatically.
+
+If you can't tell what went wrong, or the failure seems unrelated to your change, leave a comment on the pull request or ask for help on [Discord](https://namesake.fyi/chat).

@@ -2,7 +2,6 @@
 title: Uploading New PDFs
 description: This guide shows you how to add a new PDF to the Namesake repository along with metadata.
 ---
-import { LinkCard } from '@astrojs/starlight/components';
 
 This guide shows you how to add a new PDF to the Namesake repository along with metadata.
 
@@ -71,12 +70,9 @@ Once unused fields have been excluded, the remaining fields should be renamed. W
 
 First, select a field in the list. The PDF preview highlights the current field so you can see it in context. Press `Enter` or double-click the list item to rename it. When you have finished renaming fields, click **Save** to write changes to disk.
 
-## Connect PDF fields to user data
-
-The PDF's `index.ts` describes the PDF: its title, code, and canonical URL. Each form that uses the PDF fills it from its own `download.ts`, mapping every PDF field to the person's answers.
-
-Before you can connect the fields, you will need to [build a user-facing form](/guides/building-forms) to collect data. Building a form takes a fair amount of work, so go ahead and [open a pull request](https://github.com/namesakefyi/namesake/pulls) to get the new PDF reviewed first.
-
-<LinkCard title="Building Forms" description="Learn how to build a user-facing form to collect data for your PDF." href="/guides/building-forms" />
+## Next steps
 
 Congrats! You've added a new PDF to Namesake.
+
+1. [Submit the PDF for review](/code/review) before you start on a form.
+2. [Build a form](/code/building-forms) to collect people's answers and fill the PDF.

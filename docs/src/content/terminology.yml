@@ -19,7 +19,7 @@ cis: "Short for cisgender. Describes someone whose gender matches the one they w
 clerk: The person or office which accepts filings and keeps records for a court, city, or town.
 CLI: "Command-line interface. A way to use a program by typing commands instead of clicking buttons. See also: terminal."
 Cloudflare: "The [cloud services provider](https://www.cloudflare.com) which hosts Namesake. See also: deploy."
-CMS: Content management system. A tool for editing website content from a browser. Namesake's is at [namesake.fyi/edit](https://namesake.fyi/edit).
+CMS: Content management system. A tool for editing website content from a browser. Namesake's is at [namesake.fyi/edit](https://namesake.fyi/edit). See [Using the CMS](/editing/cms).
 commit: "A saved set of changes in Git, with a short message describing them. See also: branch, pull request."
 component: "A reusable piece of a web page, such as a button, table, or embedded form. See also: React, Storybook."
 CORI: "Criminal Offender Record Information. A person's criminal record in Massachusetts. See also: background check, BCI check."
@@ -29,12 +29,12 @@ CSS: "Cascading Style Sheets. The language used to control how web pages look, i
 decree: 'A court''s formal decision. In Massachusetts, an approved name change results in a "Decree of Change of Name". See also: court order.'
 deploy: "To publish a new version of a website or app so people can use it. Namesake is deployed to Cloudflare. See also: deploy preview."
 deploy preview: "A temporary copy of a website which shows the changes in a pull request before they are merged. Cloudflare posts a link to it in the pull request. See also: deploy."
-development server: "A program which runs a private copy of a website on your own computer so you can preview changes. See [how to start one](/guides/setup). See also: deploy, localhost."
+development server: "A program which runs a private copy of a website on your own computer so you can preview changes. See [how to start one](/code/setup). See also: deploy, localhost."
 directory: Namesake's [list of organizations](https://namesake.fyi/directory) which support trans people with name changes and related services.
 Discord: The chat app where Namesake's community and contributors talk. [Join the server](https://namesake.fyi/chat).
 DMV: "Department of Motor Vehicles. The state agency which issues driver's licenses and state IDs. Some states use a different name, such as the RMV in Massachusetts. See also: REAL ID."
 docket number: The number a court assigns to a case to identify it.
-end-to-end test: "An automated test which uses a website the way a person would, such as filling out a form from start to finish. See also: CI."
+end-to-end test: "An automated test which uses a website the way a person would, such as filling out a form from start to finish. See also: CI, unit test."
 Every.org: The [donation platform](https://www.every.org/namesake) Namesake uses to accept donations.
 federal poverty level: "An income amount set each year by the U.S. government, based on household size. It's often used to decide who qualifies for fee waivers and other assistance. See also: affidavit of indigency."
 fee waiver: "Permission to file without paying some or all of the usual fees. See also: affidavit of indigency, filing fee."
@@ -54,7 +54,7 @@ guide: "A step-by-step [Namesake article](https://namesake.fyi/guides) about upd
 hearing: "A scheduled appearance before a judge. Some courts require one before approving a name change. See also: court petition."
 HTML: "HyperText Markup Language. The language used to structure the content of web pages, such as headings, paragraphs, and links. See also: CSS, JavaScript."
 identity document: "An official document which proves who someone is, such as a passport, driver's license, or state ID. See also: gender marker, legal name, REAL ID."
-IndexedDB: "Storage built into web browsers. Namesake uses it to keep form answers on the user's own device. See [Working with IndexedDB](/guides/databases). See also: migration."
+IndexedDB: "Storage built into web browsers. Namesake uses it to keep form answers on the user's own device. See [User Data](/learn/user-data) and [Working with IndexedDB](/code/databases). See also: migration, object store."
 issue: A post on GitHub used to report a bug, suggest a feature, or track work. See [Namesake's issues](https://github.com/namesakefyi/namesake/issues).
 JavaScript: "The programming language used to make web pages interactive. See also: CSS, HTML, TypeScript."
 jurisdiction: The area where a government or court has authority. In Namesake's code, this means a U.S. state, territory, or the District of Columbia.
@@ -65,11 +65,12 @@ LGBTQIA+: 'Lesbian, gay, bisexual, transgender, queer or questioning, intersex, 
 LGTM: '"Looks good to me". A common way to approve someone''s changes when reviewing a pull request. See also: merge.'
 localhost: "The address of a website running on your own computer, such as `http://localhost:4321`. Other people can't visit it. See also: development server."
 long-form birth certificate: "A birth certificate with the full details of the birth record, including parents' names. Short-form versions leave some of these out. See also: certified copy, vital records."
+maintainer: "A member of the Namesake team who reviews pull requests and merges them. See also: merge, pull request."
 Markdown: "A way to format plain text using symbols, such as `**bold**` for bold text. See also: frontmatter, MDX."
 MDX: "Markdown which can also include components. Namesake's guides are written in MDX. See also: frontmatter."
 merge: "To add the changes from a pull request to the main version of a project. See also: branch."
 metadata: "Information which describes something else, such as the title and description of a guide or PDF. See also: frontmatter."
-migration: "A script which updates the structure of a database. See [how to add a migration](/guides/databases#adding-a-migration). See also: IndexedDB."
+migration: "A script which updates the structure of a database. See [how to add a migration](/code/databases#adding-a-migration). See also: IndexedDB."
 MTPC: Massachusetts Transgender Political Coalition. A [non-profit](https://www.masstpc.org) which supports trans people in New England and partners with Namesake. It offers financial help with name change costs.
 name change clinic: "An event where volunteers or legal professionals help people complete name change paperwork. See also: directory."
 Namesake: A volunteer-led [non-profit](https://namesake.fyi) which helps trans people in the U.S. change their legal name and gender marker by providing free guides, forms, and community support.
@@ -77,14 +78,15 @@ Node: "Also called Node.js. A [program](https://nodejs.org) which runs JavaScrip
 non-binary: Describes someone whose gender is not exclusively male or female. Some non-binary people also describe themselves as trans.
 notarized: "Signed in front of a notary, who then stamps the document. See also: affidavit."
 notary: "Someone appointed to witness the signing of important documents. They check that signers are who they say they are and are signing voluntarily. See also: affidavit, notarized."
+object store: "A named group of records in an IndexedDB database, similar to a table. See [User Data](/learn/user-data). See also: IndexedDB."
 open source: Software whose code is public and can be used, changed, and shared by anyone under the terms of its license.
 package: "A bundle of reusable code which others can install and use in their own projects. Namesake installs packages with pnpm."
 PDF: "Portable Document Format. A file type which looks the same on any device. Most official court and agency documents are PDFs. See also: form, PDF monitor."
-PDF monitor: "A daily automated check which detects when an official PDF has changed, so Namesake's copy can be updated. See [PDF Monitoring](/guides/pdf-monitoring). See also: canonical URL."
+PDF monitor: "A daily automated check which detects when an official PDF has changed, so Namesake's copy can be updated. See [PDF Monitoring](/code/pdf-monitoring). See also: canonical URL."
 petition: "A formal written request to a court, such as a request to change your name. See also: court petition, petitioner."
 petitioner: "The person who files a petition. See also: pro se."
 Photocopy: "Namesake's open source [collage tool](https://photocopy.namesake.fyi) for creating illustrations in a black-and-white photocopied style. See also: zine."
-plain language: "Clear, direct writing which readers can understand the first time. See [how to use plain language](/guides/writing#use-plain-language). See also: guide."
+plain language: "Clear, direct writing which readers can understand the first time. See [how to use plain language](/editing/writing#use-plain-language). See also: guide."
 pnpm: "The [package manager](https://pnpm.io) Namesake uses to install the outside code it depends on, and to run commands such as `pnpm dev`. See also: Node, package."
 primary source: "Information which comes directly from the agency or court responsible for a document or process. See also: canonical URL."
 pro se: 'Representing yourself in court without an attorney. Latin for "on one''s own behalf". See also: petitioner.'
@@ -100,12 +102,15 @@ schema: A description of the structure data must follow. Each PDF in Namesake ha
 sealed record: A court record which is closed to the public.
 SSA: Social Security Administration. The federal agency which provides Social Security cards and keeps Social Security records.
 Starlight: "A [documentation theme](https://starlight.astro.build) for Astro. Namesake uses it to build this contributor manual. See also: MDX."
-state machine: "A model of a process which can only be in one state at a time, with set rules for moving between states. Namesake uses one for [each form](/understanding/forms). See also: XState."
+state machine: "A model of a process which can only be in one state at a time, with set rules for moving between states. Namesake uses one for [each form](/learn/forms). See also: XState."
 Storybook: "A tool for viewing and testing components on their own, outside of the full website. Browse [Namesake's Storybook](https://storybook.namesake.fyi). See also: React Aria."
+stub: "A placeholder guide which isn't complete yet. See [how to mark a guide as a stub](/editing/writing#mark-incomplete-guides-as-stubs)."
 Superbloom: "Namesake's fiscal sponsor. A [non-profit](https://superbloom.design) which works toward more just technology and provides legal, operational, and regulatory support to projects like Namesake. See also: 501(c)3."
 terminal: "An app for typing commands to your computer, such as Terminal on Mac or Windows Terminal. Used to install and run Namesake's code. See also: CLI, development server, pnpm."
+test coverage: "The share of the code that is run by automated tests. See also: CI, unit test."
 trans: "Short for transgender. Describes someone whose gender differs from the one they were assigned at birth. See also: AFAB, AMAB, cis, LGBTQIA+, non-binary."
 TypeScript: A [programming language](https://www.typescriptlang.org) which adds types to JavaScript to help catch mistakes. Most of Namesake's code is written in it.
+unit test: "An automated test which checks one small piece of code on its own. See also: end-to-end test, test coverage."
 vital records: "Government records of life events, including births, marriages, and deaths. See also: certified copy, long-form birth certificate."
 waive: "To give up or set aside a requirement, such as a fee. See also: fee waiver."
 WCAG: Web Content Accessibility Guidelines. The international standard for web accessibility. Namesake aims to meet Level AA of [WCAG 2.2](https://www.w3.org/TR/WCAG22/).

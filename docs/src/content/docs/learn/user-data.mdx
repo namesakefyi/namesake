@@ -1,0 +1,102 @@
+---
+title: User Data
+description: Form answers and progress are stored in the browser using IndexedDB.
+---
+
+Namesake has no user accounts. Form answers and progress are stored on the user's device in [IndexedDB](https://developer.mozilla.org/en-US/docs/Web/API/IndexedDB_API), a database built into the browser. Data persists between visits, but it doesn't follow the user to another browser or device.
+
+Forms read and write data through the functions in [`database.ts`](https://github.com/namesakefyi/namesake/blob/main/web/src/db/database.ts).
+
+```mermaid
+---
+title: "Namesake Forms: User Data"
+---
+flowchart LR
+    Form[Form answers] -->|saveField| FormData[(formData)]
+    Form -->|deleteField| FormData
+    FormData -->|getFieldsByNames| Form
+
+    Machine[Form state machine] -->|saveFormProgress| FormProgress[(formProgress)]
+    FormProgress -->|getFormProgress| Machine
+```
+
+## Stored data
+
+The `namesake` database has two object stores. Each store holds records, which are looked up by a key.
+
+### `formData`
+
+`formData` holds one record per answered field, keyed by `field`:
+
+```json
+{
+  "field": "dateOfBirth",
+  "value": "1990-06-15",
+  "createdAt": 1790863200000,
+  "updatedAt": 1790863242000
+}
+```
+
+`createdAt` and `updatedAt` are in milliseconds since the Unix epoch. The type of `value` depends on the question:
+
+| Answer | Stored value |
+|---|---|
+| Text, a number, or a single choice | String |
+| Date | String in `YYYY-MM-DD` format |
+| Yes or no | Boolean, or a string such as `"preferNotToAnswer"` for an extra choice |
+| Multiple answers | Array of strings |
+
+Records aren't tied to a form. Any form that asks for `dateOfBirth` uses the same record, so an answer given in one form is filled in on the next. Fields used by more than one form are defined in [`fields.ts`](https://github.com/namesakefyi/namesake/blob/main/web/src/constants/fields.ts).
+
+### `formProgress`
+
+`formProgress` holds one record per form, keyed by `formId`. `machineState` is a snapshot of the form's [state machine](/learn/forms#states):
+
+```json
+{
+  "formId": "ma/court-order",
+  "machineState": {
+    "status": "active",
+    "value": "filling",
+    "context": {
+      "currentStepId": "new-name",
+      "editingStepId": null,
+      "attemptId": "e330f3554ddd79204f03eb634f524a55"
+    },
+    "historyValue": {},
+    "children": {}
+  },
+  "updatedAt": 1790863242000
+}
+```
+
+The snapshot records where the user is in the form, not their answers.
+
+## Loading data
+
+When a form opens, [`useFormData`](https://github.com/namesakefyi/namesake/blob/main/web/src/lib/forms/useFormData.ts) looks up each of the form's fields in `formData` and fills in any saved answers.
+
+[`useFormState`](https://github.com/namesakefyi/namesake/blob/main/web/src/lib/forms/useFormState.ts) restores the form's snapshot from `formProgress`, so the user resumes on the same step. If that step no longer exists, the form starts over from the title page and keeps the saved answers.
+
+## Saving data
+
+Data is saved automatically:
+
+- **Answers** are saved each time a field's value changes. Saving an existing field replaces its `value` and `updatedAt`, and keeps its `createdAt`.
+- **Progress** is saved on each state machine transition, except while the form is `downloading`.
+
+If a later answer hides a question, its saved answer stays in `formData`. Hidden answers are left out of the review page and PDFs when [visibility is resolved](/learn/forms#visible-fields-and-steps).
+
+## Removing data
+
+| User action | What is removed |
+|---|---|
+| Empties a field | That field's `formData` record |
+| Restarts a completed form | That form's `formProgress` record. Answers are kept. |
+| Clears their data from [My Data](https://namesake.fyi/data) or a completed form | Every record in both stores |
+
+Clearing the browser's site data also deletes the database.
+
+## Changing the data's shape
+
+Renaming a field or changing how its value is stored affects answers already saved in people's browsers. Migrations update those records the next time the database opens. To write one, see [Working with IndexedDB](/code/databases#adding-a-migration).

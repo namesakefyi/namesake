@@ -1,0 +1,161 @@
+---
+title: Form Analytics
+description: The anonymous events sent as someone fills out a form.
+---
+
+import { Steps } from '@astrojs/starlight/components';
+
+As someone moves through a form, its [state machine](/learn/forms) [emits](https://stately.ai/docs/event-emitter) events such as `stepChanged`. The [tracker](https://github.com/namesakefyi/namesake/blob/main/web/src/lib/analytics/formAnalytics.ts) listens for them, times each step, and sends anonymous events to the `form_events` table in Cloudflare. Events never include answers or anything that points to a person.
+
+The tracker also sends `page_hidden` when the page stops being visible, such as switching tabs or closing it, and `page_restored` when it's visible again.
+
+:::note
+
+Only Namesake staff can view analytics. They are not publicly accessible.
+
+:::
+
+## Example flow
+
+Someone fills out the court order form (`ma/court-order`) embedded in the [Massachusetts court order guide](https://namesake.fyi/guides/ma/court-order).
+
+<Steps>
+
+1. They press **Start**.
+
+    ```json
+    {
+      "event": "form_started",
+      "form_id": "ma/court-order",
+      "attempt_id": "3f9c2a7be1d84c06a5b2e8f41d7c9a30",
+      "to_step_id": "new-name",
+      "utc_timestamp": "2026-10-01 14:00:00"
+    }
+    ```
+
+2. They enter their new name and **Continue**.
+
+    ```json
+    {
+      "event": "step_changed",
+      "form_id": "ma/court-order",
+      "attempt_id": "3f9c2a7be1d84c06a5b2e8f41d7c9a30",
+      "step_id": "new-name",
+      "to_step_id": "current-name",
+      "ms_active_on_step": 42000,
+      "utc_timestamp": "2026-10-01 14:00:42"
+    }
+    ```
+
+3. On the next step, they go **Back** to fix a typo.
+
+    ```json
+    {
+      "event": "step_changed",
+      "form_id": "ma/court-order",
+      "attempt_id": "3f9c2a7be1d84c06a5b2e8f41d7c9a30",
+      "step_id": "current-name",
+      "to_step_id": "new-name",
+      "ms_active_on_step": 5000,
+      "utc_timestamp": "2026-10-01 14:00:47"
+    }
+    ```
+
+4. They continue through the next few steps, each sending a `step_changed` like the one above.
+
+5. On the contact info step, they enter `sam.example.com` as their email and press **Continue**.
+
+    ```json
+    {
+      "event": "step_change_failed",
+      "form_id": "ma/court-order",
+      "attempt_id": "3f9c2a7be1d84c06a5b2e8f41d7c9a30",
+      "step_id": "contact-info",
+      "error_details": "email: typeMismatch",
+      "utc_timestamp": "2026-10-01 14:03:10"
+    }
+    ```
+
+6. They close the tab.
+
+    ```json
+    {
+      "event": "page_hidden",
+      "form_id": "ma/court-order",
+      "attempt_id": "3f9c2a7be1d84c06a5b2e8f41d7c9a30",
+      "step_id": "contact-info",
+      "ms_active_on_step": 30000,
+      "utc_timestamp": "2026-10-01 14:03:30"
+    }
+    ```
+
+7. The next day, they open the form again and their progress is restored with the same `attempt_id`. They fix their email and press **Continue**. `ms_active_on_step` counts from when they reopened the form.
+
+    ```json
+    {
+      "event": "step_changed",
+      "form_id": "ma/court-order",
+      "attempt_id": "3f9c2a7be1d84c06a5b2e8f41d7c9a30",
+      "step_id": "contact-info",
+      "to_step_id": "birthplace",
+      "ms_active_on_step": 20000,
+      "utc_timestamp": "2026-10-02 09:15:20"
+    }
+    ```
+
+8. They finish the remaining steps. The final **Continue** sends a `step_changed` with `to_step_id: review`.
+
+9. On the review screen, they choose to **Edit** their address.
+
+    ```json
+    {
+      "event": "step_changed",
+      "form_id": "ma/court-order",
+      "attempt_id": "3f9c2a7be1d84c06a5b2e8f41d7c9a30",
+      "step_id": "review",
+      "to_step_id": "address",
+      "ms_active_on_step": 25000,
+      "utc_timestamp": "2026-10-02 09:18:00"
+    }
+    ```
+
+10. They **Save** the change and return to the review screen.
+
+    ```json
+    {
+      "event": "step_changed",
+      "form_id": "ma/court-order",
+      "attempt_id": "3f9c2a7be1d84c06a5b2e8f41d7c9a30",
+      "step_id": "address",
+      "to_step_id": "review",
+      "ms_active_on_step": 15000,
+      "utc_timestamp": "2026-10-02 09:18:15"
+    }
+    ```
+
+11. They **Download** the finished packet. This sends two events: a step change event showing time spent on the review screen, then the download event.
+
+    ```json
+    {
+      "event": "step_changed",
+      "form_id": "ma/court-order",
+      "attempt_id": "3f9c2a7be1d84c06a5b2e8f41d7c9a30",
+      "step_id": "review",
+      "to_step_id": "complete",
+      "ms_active_on_step": 35000,
+      "utc_timestamp": "2026-10-02 09:18:50"
+    }
+    ```
+
+    ```json
+    {
+      "event": "form_downloaded",
+      "form_id": "ma/court-order",
+      "attempt_id": "3f9c2a7be1d84c06a5b2e8f41d7c9a30",
+      "utc_timestamp": "2026-10-02 09:18:50"
+    }
+    ```
+
+</Steps>
+
+Adding up every `ms_active_on_step` for this attempt gives its active time across both days. The gap between the `utc_timestamp` of `form_started` and of `form_downloaded` gives start-to-finish time, including the night in between.
